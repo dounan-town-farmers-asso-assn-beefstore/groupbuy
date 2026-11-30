@@ -1270,6 +1270,7 @@ if (typeof module !== 'undefined') {
 
   /* ---------- 導覽 ---------- */
   function go(view) {
+    if (!S.me) return; // 還沒登入或帳號不在名單：導覽列不動作
     if (S.view === 'edit' && view !== 'edit' && S.dirty && !window.confirm('這一團還有修改沒儲存，確定要離開嗎？')) return;
     S.view = view;
     Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (b) {
