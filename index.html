@@ -99,6 +99,13 @@ a{color:#1a73e8}
 .banner.preview{background:#E8F0FE;border-color:#AECBFA}
 #shareUrl{width:100%;font-size:15px}
 .info{font-size:16px;line-height:1.9;margin:0}
+.desc b,.q-title b,.q-help b{font-weight:700;color:#202124}
+.rich-hr{border:none;border-top:2px dashed #E6DAC3;margin:14px 0}
+.keyinfo{display:inline-block;margin:0 0 12px;padding:6px 12px;border-radius:6px;background:var(--accent-soft);color:#7A3A12;font-size:16px}
+.keyinfo b{color:#B23A2E}
+details.privacy{margin:0 0 14px;border:1px solid var(--border);border-radius:6px;background:#FAFAF7}
+details.privacy summary{cursor:pointer;padding:10px 14px;font-size:15px;color:var(--accent-dark);font-weight:700}
+.privacy-text{white-space:pre-line;font-size:14px;line-height:1.75;color:#3c4043;padding:0 14px 12px;max-height:340px;overflow:auto}
 
 /* 農會 LOGO 抬頭 */
 .brand{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 16px;margin-top:12px}
@@ -174,10 +181,28 @@ var DEFAULTS = {
 var INTERNAL_PHONE = '777';
 var AGREE_OPTION = '我已了解，會在到貨後 3 天內到店取貨';
 var DEFAULT_AGREE_TITLE = '❗ 我已了解取貨規定（必填）❗\n\n' +
-  '團購多為冷凍、冷藏品，到貨後請於 3 天內到店取貨，風味才不會打折 ❄️\n\n' +
+  '團購多為冷凍、冷藏品，**到貨後請於 3 天內到店取貨**，風味才不會打折 ❄️\n\n' +
   '到貨會在團購群組公告，看到通知再過來就好。\n' +
   '真的來不及請先用 LINE 官方帳號聯繫，\n\n' +
   'LINE ID：@pbc1820t';
+
+/*
+ * 個人資料蒐集告知（個人資料保護法第 8 條）。客人要勾「同意」才能送出，試算表「個資同意」欄記下來。
+ * 第三點保存期間是預設值，正式使用前請店長／農會確認。
+ */
+var PRIVACY_OPTION = '我已閱讀並同意個人資料蒐集、處理及利用告知事項';
+var PRIVACY_SUMMARY = '您留下的姓名、電話，只用來處理這次團購訂單和聯繫取貨。';
+var PRIVACY_NOTICE = '雲林縣斗南鎮農會（以下稱本會）農民直銷站依個人資料保護法第 8 條，告知下列事項：\n\n' +
+  '一、蒐集目的：團購訂單處理、取貨通知與聯繫、消費者服務（○九○ 消費者、客戶管理與服務；一四八 網路購物及其他電子商務服務）。\n' +
+  '二、個人資料類別：姓名、電話、員編／備註，以及您在本訂購單填寫的內容（C001 辨識個人者）。\n' +
+  '三、利用期間：自填單日起，至該團取貨完成後一年；法令另有保存規定者，依其規定。\n' +
+  '四、利用地區：中華民國境內。訂單資料存放於 Google 雲端服務，主機可能位於境外。\n' +
+  '五、利用對象：本會（含直銷站工作人員）。除法令另有規定外，不提供給其他第三人。\n' +
+  '六、利用方式：以電話或 LINE 聯繫取貨事宜，以及內部訂單統計與對帳。\n' +
+  '七、您的權利：您可以向本會請求查詢、閱覽、製給複製本、補充或更正、停止蒐集處理利用或刪除您的個人資料，' +
+  '請打 05-5970066，或私訊 LINE 官方帳號 @pbc1820t。\n' +
+  '八、不提供的影響：您可以自由決定是否提供；但沒有姓名、電話，或不同意本告知事項時，無法完成訂購與取貨聯繫。';
+var PRIVACY_MARK = '同意';
 var CANCEL_MARK = '取消';
 var BAG_REMINDER = '貼心小提醒：取貨時記得帶環保購物袋';
 var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -300,6 +325,55 @@ function flattenLines(data) {
     }
   });
   return out;
+}
+
+/* ---------- 文字格式（引言、品項說明、題目說明） ---------- */
+
+/*
+ * 店員在後台用工具列加格式，存成純文字裡的記號：
+ *   **粗體**　　　[#B23A2E]有顏色的字[/]　　單獨一行 --- 是分隔線
+ * 顯示時先把所有 HTML 跳脫，再換記號，所以客人頁不會被塞進任何程式。粗體、顏色只在同一行內有效。
+ */
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function richToHtml(text, linkify) {
+  var lines = escapeHtml(text).replace(/\r\n?/g, '\n').split('\n');
+  var out = [];
+  lines.forEach(function (line) {
+    if (/^\s*-{3,}\s*$/.test(line)) { out.push('\u0000HR'); return; }
+    var s = line;
+    if (linkify) {
+      s = s.replace(/https?:\/\/[^\s<\[\]*]+/g, function (u) {
+        return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>';
+      });
+    }
+    s = s.replace(/\[(#[0-9A-Fa-f]{6})\](.*?)\[\/\]/g, '<span style="color:$1">$2</span>');
+    s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    out.push(s);
+  });
+  return out.join('\n').replace(/\n?\u0000HR\n?/g, '<hr class="rich-hr">');
+}
+/** 拿掉格式記號，給試算表、檢查訊息等純文字地方用 */
+function stripRich(text) {
+  return String(text == null ? '' : text)
+    .replace(/\[#[0-9A-Fa-f]{6}\](.*?)\[\/\]/g, '$1')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/^\s*-{3,}\s*$/gm, '');
+}
+/** 格式記號沒有成對時給提醒（不擋上架） */
+function richWarnings(text, where) {
+  var w = [];
+  String(text || '').split(/\r?\n/).forEach(function (line, i) {
+    var bold = (line.match(/\*\*/g) || []).length;
+    var open = (line.match(/\[#[0-9A-Fa-f]{6}\]/g) || []).length;
+    var close = (line.match(/\[\/\]/g) || []).length;
+    if (bold % 2) w.push(where + '第 ' + (i + 1) + ' 行的粗體記號 ** 沒有成對，會直接顯示出來');
+    if (open !== close) w.push(where + '第 ' + (i + 1) + ' 行的顏色記號沒有成對，會直接顯示出來');
+  });
+  return w;
 }
 
 /* ---------- 自訂題目 ---------- */
@@ -526,6 +600,11 @@ function checkPeriodData(data) {
   });
   (data.items || []).forEach(function (it, i) {
     if (!it.image || !(it.image.fileId || it.image.url)) warnings.push('第 ' + (i + 1) + ' 項沒有商品圖');
+    warnings.push.apply(warnings, richWarnings(it.description, '第 ' + (i + 1) + ' 項說明'));
+  });
+  warnings.push.apply(warnings, richWarnings(data.description, '引言'));
+  (data.questions || []).forEach(function (q, i) {
+    warnings.push.apply(warnings, richWarnings(q.help, '第 ' + (i + 1) + ' 題說明'));
   });
   if (lines.length && lines.every(function (l) { return l.soldOut; })) warnings.push('所有品項都停售了，客人會看不到任何品項');
 
@@ -638,8 +717,9 @@ function validateOrder(data, payload) {
   var note = String(payload.note || '').trim();
   if (note.length > 100) errors.note = '備註太長了，請縮短一點';
   if (payload.agree !== true) errors.agree = '請勾選「' + AGREE_OPTION + '」';
+  if (payload.privacy !== true) errors.privacy = '請勾選同意個人資料蒐集告知事項，才能送出訂單';
   var ok = Object.keys(errors).length === 0;
-  return { ok: ok, errors: errors, clean: ok ? { qty: qty, name: name, phone: phone, note: note, answers: answers } : null };
+  return { ok: ok, errors: errors, clean: ok ? { qty: qty, name: name, phone: phone, note: note, answers: answers, privacy: true } : null };
 }
 
 /* ---------- 取貨趟數 ---------- */
@@ -736,9 +816,10 @@ function pickupSummary(receipt) {
 /* ---------- 試算表 ---------- */
 
 /*
- * 試算表欄位用「欄位編號清單」對應（每期資料的 sheet.columns）：
- *   ts, orderId, 各品項／口味 key…, name, phone, note, 各題目 id…, agree, pickup, status
+ * 試算表欄位用「欄位編號清單」對應（每團資料的 sheet.columns）：
+ *   ts, orderId, 各品項／口味 key…, name, phone, note, 各題目 id…, agree, privacy, pickup, status
  * 新增品項插在 name 前面、新增題目插在 agree 前面；舊欄位永遠不動，舊訂單就不會錯位。
+ * privacy（個資同意）是 2026/11/30 加的：舊試算表在下次存檔時插在 agree 後面。
  */
 var FIXED_COLUMNS = {
   ts: '時間戳記',
@@ -747,6 +828,7 @@ var FIXED_COLUMNS = {
   phone: '電話號碼',
   note: '員編/備註',
   agree: '我已了解取貨規定',
+  privacy: '個資同意',
   pickup: '預計取貨日',
   status: '狀態'
 };
@@ -756,13 +838,23 @@ function defaultColumns(data) {
     .concat(flattenLines(data).map(function (l) { return l.key; }))
     .concat(['name', 'phone', 'note'])
     .concat((data.questions || []).map(function (q) { return q.id; }))
-    .concat(['agree', 'pickup', 'status']);
+    .concat(['agree', 'privacy', 'pickup', 'status']);
 }
 
-/** 在舊欄位清單上補新的品項／題目，回傳新清單與要插入的位置（由前往後依序插入） */
+/** 沒有記下欄位對照的舊資料，當初建的試算表是這個排法（沒有個資同意欄） */
+function legacyColumns(data) {
+  return defaultColumns(data).filter(function (k) { return k !== 'privacy'; });
+}
+
+/** 在舊欄位清單上補新的品項／題目（和個資同意欄），回傳新清單與要插入的位置（由前往後依序插入） */
 function mergeColumns(oldColumns, data) {
   var cols = oldColumns.slice();
   var inserts = [];
+  if (cols.indexOf('privacy') < 0 && cols.indexOf('agree') >= 0) {
+    var ap = cols.indexOf('agree') + 1;
+    cols.splice(ap, 0, 'privacy');
+    inserts.push({ key: 'privacy', index: ap });
+  }
   flattenLines(data).forEach(function (l) {
     if (cols.indexOf(l.key) >= 0) return;
     var at = cols.indexOf('name');
@@ -800,6 +892,7 @@ function orderRowFor(columns, clean, orderId, timestamp, pickupText) {
     phone: clean.phone,
     note: clean.note,
     agree: AGREE_OPTION,
+    privacy: clean.privacy ? PRIVACY_MARK : '',
     pickup: pickupText,
     status: ''
   };
@@ -1077,11 +1170,6 @@ if (typeof module !== 'undefined') {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function linkify(s) {
-    return esc(s).replace(/https?:\/\/[^\s<]+/g, function (u) {
-      return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>';
-    });
-  }
   function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
   function $(id) { return document.getElementById(id); }
   function device() {
@@ -1229,7 +1317,9 @@ if (typeof module !== 'undefined') {
       h.push('<a class="more" href="' + esc(pageBase()) + '" target="_top">還有 ' + others.length + ' 團正在開團，看全部 ›</a>');
     }
     if (p.headerImageUrl) h.push('<div class="hdr"><img src="' + esc(p.headerImageUrl) + '" alt=""></div>');
-    h.push('<div class="card title-card"><h1>' + esc(p.title) + '</h1><div class="desc">' + linkify(p.description) +
+    h.push('<div class="card title-card"><h1>' + esc(p.title) + '</h1>' +
+      (p.closeLabel ? '<div class="keyinfo">🕐 結單：<b>' + esc(p.closeLabel) + '</b>' + closeTag(p.closeAt) + '</div>' : '') +
+      '<div class="desc">' + richToHtml(p.description, true) +
       '</div><div class="req-note">* 表示必填問題</div></div>');
     if (p.overview && p.overview.imageUrl) {
       h.push('<div class="card sec-card"><div class="sec-title">' + esc(p.overview.title) + '</div></div>');
@@ -1237,7 +1327,7 @@ if (typeof module !== 'undefined') {
     }
     p.items.forEach(function (it) {
       h.push('<div class="card sec-card"><div class="sec-title">' + esc(it.title) + '</div>' +
-        (it.description ? '<div class="desc">' + linkify(it.description) + '</div>' : '') + '</div>');
+        (it.description ? '<div class="desc">' + richToHtml(it.description, true) + '</div>' : '') + '</div>');
       if (it.imageUrl) {
         h.push('<div class="card img-card"><img loading="lazy" src="' + esc(it.imageUrl) + '" alt="' + esc(it.imageTitle || it.title) + '"></div>');
       }
@@ -1252,9 +1342,15 @@ if (typeof module !== 'undefined') {
     h.push(textCard('phone', '電話號碼', true, 'tel', 'tel'));
     h.push(textCard('note', '員編/備註', false, 'text', 'off'));
     (p.questions || []).forEach(function (q) { h.push(questionCard(q)); });
-    h.push('<div class="card" id="card_agree"><div class="q-title">' + esc(p.agreeTitle) + '<span class="req">*</span></div>' +
+    h.push('<div class="card" id="card_agree"><div class="q-title">' + richToHtml(p.agreeTitle, false) + '<span class="req">*</span></div>' +
       '<label class="chk"><input type="checkbox" id="f_agree"><span>' + esc(p.agreeOption) + '</span></label>' +
       '<div class="err" id="err_agree">這是必填問題</div></div>');
+    // 個人資料蒐集告知（個資法第 8 條）：要勾同意才能送出
+    h.push('<div class="card" id="card_privacy"><div class="q-title"><b>個人資料蒐集告知</b><span class="req">*</span></div>' +
+      '<p class="info" style="margin:-6px 0 10px">' + esc(PRIVACY_SUMMARY) + '</p>' +
+      '<details class="privacy"><summary>看完整告知事項</summary><div class="privacy-text">' + esc(PRIVACY_NOTICE) + '</div></details>' +
+      '<label class="chk"><input type="checkbox" id="f_privacy"><span>' + esc(PRIVACY_OPTION) + '</span></label>' +
+      '<div class="err" id="err_privacy">這是必填問題</div></div>');
     h.push('<div class="err" id="err_items" style="margin:16px 4px 0;padding:0 12px"></div>');
     h.push('<div class="sum" id="sum"></div>');
     h.push('<div class="fail" id="fail"></div>');
@@ -1277,6 +1373,7 @@ if (typeof module !== 'undefined') {
       el.addEventListener(el.tagName === 'SELECT' || el.type === 'radio' || el.type === 'checkbox' ? 'change' : 'input', function () { clearErr(qid); });
     });
     $('f_agree').addEventListener('change', function () { clearErr('agree'); });
+    $('f_privacy').addEventListener('change', function () { clearErr('privacy'); });
     $('submit').addEventListener('click', onSubmit);
     updateSum();
   }
@@ -1293,7 +1390,7 @@ if (typeof module !== 'undefined') {
   function questionCard(q) {
     var h = '<div class="card" id="card_' + esc(q.id) + '"><div class="q-title">' + esc(q.title) +
       (q.required ? '<span class="req">*</span>' : '') + '</div>';
-    if (q.help) h += '<div class="q-help">' + linkify(q.help) + '</div>';
+    if (q.help) h += '<div class="q-help">' + richToHtml(q.help, true) + '</div>';
     var attr = ' data-q="' + esc(q.id) + '"';
     if (q.type === 'paragraph') {
       h += '<textarea class="txt area" rows="3" placeholder="您的回答"' + attr + '></textarea>';
@@ -1356,7 +1453,7 @@ if (typeof module !== 'undefined') {
   }
   function firstErrorEl() {
     var qids = ((B.period && B.period.questions) || []).map(function (q) { return q.id; });
-    var order = ['name', 'phone', 'note'].concat(qids, ['agree', 'items']);
+    var order = ['name', 'phone', 'note'].concat(qids, ['agree', 'privacy', 'items']);
     for (var i = 0; i < order.length; i++) {
       var card = $('card_' + order[i]);
       if (card && card.classList.contains('has-err')) return card;
@@ -1373,7 +1470,7 @@ if (typeof module !== 'undefined') {
 
   function onSubmit() {
     var qs = (B.period && B.period.questions) || [];
-    ['items', 'name', 'phone', 'note', 'agree'].concat(qs.map(function (q) { return q.id; })).forEach(clearErr);
+    ['items', 'name', 'phone', 'note', 'agree', 'privacy'].concat(qs.map(function (q) { return q.id; })).forEach(clearErr);
     $('fail').classList.remove('on');
     if (B.preview) {
       $('fail').textContent = '預覽中，不會真的送出。';
@@ -1389,6 +1486,7 @@ if (typeof module !== 'undefined') {
       note: $('f_note').value,
       answers: collectAnswers(),
       agree: $('f_agree').checked,
+      privacy: $('f_privacy').checked,
       nonce: NONCE
     };
     sel.forEach(function (x) { payload.qty[x.key] = x.qty; });
@@ -1403,6 +1501,7 @@ if (typeof module !== 'undefined') {
       if (q.required && (Array.isArray(a) ? !a.length : !String(a || '').trim())) errs[q.id] = '這是必填問題';
     });
     if (!payload.agree) errs.agree = '這是必填問題';
+    if (!payload.privacy) errs.privacy = '要勾選同意，才能送出訂單';
     if (Object.keys(errs).length) { showErrors(errs); return; }
 
     setBusy(true);
@@ -1524,6 +1623,7 @@ if (typeof module !== 'undefined') {
     window.scrollTo(0, 0);
     $('save').addEventListener('click', saveReceipt);
     $('shareMore').addEventListener('click', shareMore);
+    bindIcsButtons();
     drawReceipt(r).then(function (cv) {
       receiptCanvas = cv;
       $('rcimg').src = cv.toDataURL('image/png');
@@ -1547,16 +1647,49 @@ if (typeof module !== 'undefined') {
     return h;
   }
 
+  /*
+   * 行事曆檔：優先用本站背景程式（sw.js）產生的 pickup.ics，不經過 Google——
+   * 手機瀏覽器登入 Google（尤其多個帳號）時，Apps Script 產生的網址會打不開（2026/11/30 iPhone 實測）。
+   * 背景程式沒啟動（第一次打開、不支援）時，才用 Apps Script 的網址。
+   */
+  function localIcsUrl(r) {
+    if (GAS || !('serviceWorker' in navigator) || !r.trips.length) return '';
+    return new URL('pickup.ics?d=' + b64url(JSON.stringify(icsPayload(r))), location.href.split(/[?#]/)[0]).href;
+  }
+  function swActive() {
+    if (GAS || !('serviceWorker' in navigator)) return Promise.resolve(false);
+    return Promise.race([
+      navigator.serviceWorker.ready.then(function (reg) { return !!(reg && reg.active); }),
+      new Promise(function (res) { setTimeout(function () { res(false); }, 3000); })
+    ]).catch(function () { return false; });
+  }
+  function bindIcsButtons() {
+    Array.prototype.forEach.call(app.querySelectorAll('a[data-ics]'), function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        swActive().then(function (ok) {
+          var target = ok ? a.getAttribute('data-ics') : a.getAttribute('href');
+          if (target) location.href = target;
+        });
+      });
+    });
+  }
+
   function calendarCard(r, cal) {
     var h = '<div class="card"><div class="step">② 加入手機行事曆</div>';
     if (!r.trips.length) {
       return h + '<p class="info">這次的品項到貨日要看團購群組公告，到貨後會在群組通知大家。這張訂單沒有行事曆可以加。</p>' + tripLines(r) + '</div>';
     }
     var dev = device();
+    var local = localIcsUrl(r);
+    var icsAttr = local ? ' data-ics="' + esc(local) + '"' : '';
     h += '<p class="info">預計取貨日' + (r.trips.length > 1 ? '分 <b>' + r.trips.length + ' 趟</b>' : '') + '：</p>' + tripLines(r);
     if (dev === 'ios') {
-      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '" target="_top">📅 加入 iPhone 行事曆</a>' +
+      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '"' + icsAttr + ' target="_top">📅 加入 iPhone 行事曆</a>' +
         '<p class="hint">按了以後，再按<b>「全部加入」</b>。手機會在<b>取貨前一晚 7 點</b>和<b>當天早上 8:30</b> 提醒您。</p>';
+      cal.buttons.forEach(function (b) {
+        h += '<a class="small-link" href="' + esc(b.google) + '" target="_blank" rel="noopener">加不進去？改用 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
+      });
     } else if (dev === 'android') {
       cal.buttons.forEach(function (b) {
         h += '<a class="btn-big" href="' + esc(b.android) + '" target="_top">📅 ' + esc(b.label) + '</a>';
@@ -1566,7 +1699,7 @@ if (typeof module !== 'undefined') {
         h += '<a class="small-link" href="' + esc(b.google) + '" target="_blank" rel="noopener">打不開？改用 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
       });
     } else {
-      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '" target="_top">📅 下載行事曆檔（.ics）</a>';
+      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '"' + icsAttr + ' target="_top">📅 下載行事曆檔（.ics）</a>';
       cal.buttons.forEach(function (b) {
         h += '<a class="btn-outline" href="' + esc(b.google) + '" target="_blank" rel="noopener">加到 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
       });
@@ -1922,6 +2055,11 @@ if (typeof module !== 'undefined') {
     });
   }
   if (GAS) { start(); return; }
+
+  // 行事曆背景程式（sw.js）：先登記好，送出訂單後按「加入行事曆」時就能用
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* 不支援就用 Apps Script 的行事曆網址 */ });
+  }
 
   // 從 LINE 帶過來的收據（網址 # 後面）：直接顯示收據，不用再讀團購資料
   var handed = receiptFromHash();

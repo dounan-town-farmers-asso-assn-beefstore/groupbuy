@@ -58,6 +58,17 @@ input:disabled,select:disabled{background:#f3f3f3;color:#777}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hint{font-size:13px;color:var(--muted);margin-top:4px}
 .lockhint{font-size:12px;color:var(--warn)}
+.rtb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 6px}
+.rtb-a{font-weight:700;color:#B23A2E;text-decoration:underline;text-decoration-color:#B23A2E;text-decoration-thickness:3px}
+.rich-preview{border:1px dashed var(--border);border-radius:6px;padding:10px 12px;margin-top:4px;background:#FFFDF8;white-space:pre-line;font-size:14px;line-height:1.65;max-height:280px;overflow:auto;word-break:break-word}
+.rich-preview b{font-weight:700}
+.rich-hr{border:none;border-top:2px dashed #E6DAC3;margin:10px 0}
+.swrow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.swq{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:16px;padding:3px 10px 3px 4px;background:#fff;cursor:pointer;font-size:13px}
+.swq i{width:20px;height:20px;border-radius:50%;display:inline-block}
+.sw256{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin:6px 0 12px}
+.sw{aspect-ratio:1;border:1px solid rgba(0,0,0,.12);border-radius:2px;cursor:pointer;padding:0;min-width:0}
+.sw:hover{outline:2px solid #202124;outline-offset:1px}
 .grid2{display:grid;grid-template-columns:220px 1fr;gap:18px}
 .imgbox{border:1px dashed var(--border);border-radius:8px;padding:8px;text-align:center;background:#fafafa}
 .imgbox img{max-width:100%;max-height:260px;display:block;margin:0 auto 8px;border-radius:4px}
@@ -147,10 +158,28 @@ var DEFAULTS = {
 var INTERNAL_PHONE = '777';
 var AGREE_OPTION = '我已了解，會在到貨後 3 天內到店取貨';
 var DEFAULT_AGREE_TITLE = '❗ 我已了解取貨規定（必填）❗\n\n' +
-  '團購多為冷凍、冷藏品，到貨後請於 3 天內到店取貨，風味才不會打折 ❄️\n\n' +
+  '團購多為冷凍、冷藏品，**到貨後請於 3 天內到店取貨**，風味才不會打折 ❄️\n\n' +
   '到貨會在團購群組公告，看到通知再過來就好。\n' +
   '真的來不及請先用 LINE 官方帳號聯繫，\n\n' +
   'LINE ID：@pbc1820t';
+
+/*
+ * 個人資料蒐集告知（個人資料保護法第 8 條）。客人要勾「同意」才能送出，試算表「個資同意」欄記下來。
+ * 第三點保存期間是預設值，正式使用前請店長／農會確認。
+ */
+var PRIVACY_OPTION = '我已閱讀並同意個人資料蒐集、處理及利用告知事項';
+var PRIVACY_SUMMARY = '您留下的姓名、電話，只用來處理這次團購訂單和聯繫取貨。';
+var PRIVACY_NOTICE = '雲林縣斗南鎮農會（以下稱本會）農民直銷站依個人資料保護法第 8 條，告知下列事項：\n\n' +
+  '一、蒐集目的：團購訂單處理、取貨通知與聯繫、消費者服務（○九○ 消費者、客戶管理與服務；一四八 網路購物及其他電子商務服務）。\n' +
+  '二、個人資料類別：姓名、電話、員編／備註，以及您在本訂購單填寫的內容（C001 辨識個人者）。\n' +
+  '三、利用期間：自填單日起，至該團取貨完成後一年；法令另有保存規定者，依其規定。\n' +
+  '四、利用地區：中華民國境內。訂單資料存放於 Google 雲端服務，主機可能位於境外。\n' +
+  '五、利用對象：本會（含直銷站工作人員）。除法令另有規定外，不提供給其他第三人。\n' +
+  '六、利用方式：以電話或 LINE 聯繫取貨事宜，以及內部訂單統計與對帳。\n' +
+  '七、您的權利：您可以向本會請求查詢、閱覽、製給複製本、補充或更正、停止蒐集處理利用或刪除您的個人資料，' +
+  '請打 05-5970066，或私訊 LINE 官方帳號 @pbc1820t。\n' +
+  '八、不提供的影響：您可以自由決定是否提供；但沒有姓名、電話，或不同意本告知事項時，無法完成訂購與取貨聯繫。';
+var PRIVACY_MARK = '同意';
 var CANCEL_MARK = '取消';
 var BAG_REMINDER = '貼心小提醒：取貨時記得帶環保購物袋';
 var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -273,6 +302,55 @@ function flattenLines(data) {
     }
   });
   return out;
+}
+
+/* ---------- 文字格式（引言、品項說明、題目說明） ---------- */
+
+/*
+ * 店員在後台用工具列加格式，存成純文字裡的記號：
+ *   **粗體**　　　[#B23A2E]有顏色的字[/]　　單獨一行 --- 是分隔線
+ * 顯示時先把所有 HTML 跳脫，再換記號，所以客人頁不會被塞進任何程式。粗體、顏色只在同一行內有效。
+ */
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function richToHtml(text, linkify) {
+  var lines = escapeHtml(text).replace(/\r\n?/g, '\n').split('\n');
+  var out = [];
+  lines.forEach(function (line) {
+    if (/^\s*-{3,}\s*$/.test(line)) { out.push('\u0000HR'); return; }
+    var s = line;
+    if (linkify) {
+      s = s.replace(/https?:\/\/[^\s<\[\]*]+/g, function (u) {
+        return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>';
+      });
+    }
+    s = s.replace(/\[(#[0-9A-Fa-f]{6})\](.*?)\[\/\]/g, '<span style="color:$1">$2</span>');
+    s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    out.push(s);
+  });
+  return out.join('\n').replace(/\n?\u0000HR\n?/g, '<hr class="rich-hr">');
+}
+/** 拿掉格式記號，給試算表、檢查訊息等純文字地方用 */
+function stripRich(text) {
+  return String(text == null ? '' : text)
+    .replace(/\[#[0-9A-Fa-f]{6}\](.*?)\[\/\]/g, '$1')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/^\s*-{3,}\s*$/gm, '');
+}
+/** 格式記號沒有成對時給提醒（不擋上架） */
+function richWarnings(text, where) {
+  var w = [];
+  String(text || '').split(/\r?\n/).forEach(function (line, i) {
+    var bold = (line.match(/\*\*/g) || []).length;
+    var open = (line.match(/\[#[0-9A-Fa-f]{6}\]/g) || []).length;
+    var close = (line.match(/\[\/\]/g) || []).length;
+    if (bold % 2) w.push(where + '第 ' + (i + 1) + ' 行的粗體記號 ** 沒有成對，會直接顯示出來');
+    if (open !== close) w.push(where + '第 ' + (i + 1) + ' 行的顏色記號沒有成對，會直接顯示出來');
+  });
+  return w;
 }
 
 /* ---------- 自訂題目 ---------- */
@@ -499,6 +577,11 @@ function checkPeriodData(data) {
   });
   (data.items || []).forEach(function (it, i) {
     if (!it.image || !(it.image.fileId || it.image.url)) warnings.push('第 ' + (i + 1) + ' 項沒有商品圖');
+    warnings.push.apply(warnings, richWarnings(it.description, '第 ' + (i + 1) + ' 項說明'));
+  });
+  warnings.push.apply(warnings, richWarnings(data.description, '引言'));
+  (data.questions || []).forEach(function (q, i) {
+    warnings.push.apply(warnings, richWarnings(q.help, '第 ' + (i + 1) + ' 題說明'));
   });
   if (lines.length && lines.every(function (l) { return l.soldOut; })) warnings.push('所有品項都停售了，客人會看不到任何品項');
 
@@ -611,8 +694,9 @@ function validateOrder(data, payload) {
   var note = String(payload.note || '').trim();
   if (note.length > 100) errors.note = '備註太長了，請縮短一點';
   if (payload.agree !== true) errors.agree = '請勾選「' + AGREE_OPTION + '」';
+  if (payload.privacy !== true) errors.privacy = '請勾選同意個人資料蒐集告知事項，才能送出訂單';
   var ok = Object.keys(errors).length === 0;
-  return { ok: ok, errors: errors, clean: ok ? { qty: qty, name: name, phone: phone, note: note, answers: answers } : null };
+  return { ok: ok, errors: errors, clean: ok ? { qty: qty, name: name, phone: phone, note: note, answers: answers, privacy: true } : null };
 }
 
 /* ---------- 取貨趟數 ---------- */
@@ -709,9 +793,10 @@ function pickupSummary(receipt) {
 /* ---------- 試算表 ---------- */
 
 /*
- * 試算表欄位用「欄位編號清單」對應（每期資料的 sheet.columns）：
- *   ts, orderId, 各品項／口味 key…, name, phone, note, 各題目 id…, agree, pickup, status
+ * 試算表欄位用「欄位編號清單」對應（每團資料的 sheet.columns）：
+ *   ts, orderId, 各品項／口味 key…, name, phone, note, 各題目 id…, agree, privacy, pickup, status
  * 新增品項插在 name 前面、新增題目插在 agree 前面；舊欄位永遠不動，舊訂單就不會錯位。
+ * privacy（個資同意）是 2026/11/30 加的：舊試算表在下次存檔時插在 agree 後面。
  */
 var FIXED_COLUMNS = {
   ts: '時間戳記',
@@ -720,6 +805,7 @@ var FIXED_COLUMNS = {
   phone: '電話號碼',
   note: '員編/備註',
   agree: '我已了解取貨規定',
+  privacy: '個資同意',
   pickup: '預計取貨日',
   status: '狀態'
 };
@@ -729,13 +815,23 @@ function defaultColumns(data) {
     .concat(flattenLines(data).map(function (l) { return l.key; }))
     .concat(['name', 'phone', 'note'])
     .concat((data.questions || []).map(function (q) { return q.id; }))
-    .concat(['agree', 'pickup', 'status']);
+    .concat(['agree', 'privacy', 'pickup', 'status']);
 }
 
-/** 在舊欄位清單上補新的品項／題目，回傳新清單與要插入的位置（由前往後依序插入） */
+/** 沒有記下欄位對照的舊資料，當初建的試算表是這個排法（沒有個資同意欄） */
+function legacyColumns(data) {
+  return defaultColumns(data).filter(function (k) { return k !== 'privacy'; });
+}
+
+/** 在舊欄位清單上補新的品項／題目（和個資同意欄），回傳新清單與要插入的位置（由前往後依序插入） */
 function mergeColumns(oldColumns, data) {
   var cols = oldColumns.slice();
   var inserts = [];
+  if (cols.indexOf('privacy') < 0 && cols.indexOf('agree') >= 0) {
+    var ap = cols.indexOf('agree') + 1;
+    cols.splice(ap, 0, 'privacy');
+    inserts.push({ key: 'privacy', index: ap });
+  }
   flattenLines(data).forEach(function (l) {
     if (cols.indexOf(l.key) >= 0) return;
     var at = cols.indexOf('name');
@@ -773,6 +869,7 @@ function orderRowFor(columns, clean, orderId, timestamp, pickupText) {
     phone: clean.phone,
     note: clean.note,
     agree: AGREE_OPTION,
+    privacy: clean.privacy ? PRIVACY_MARK : '',
     pickup: pickupText,
     status: ''
   };
@@ -1369,9 +1466,20 @@ if (typeof module !== 'undefined') {
     opt = opt || {};
     var v = get(S.cur, path);
     var attrs = ' data-path="' + esc(path) + '"' + (opt.type ? ' data-type="' + opt.type + '"' : '') +
-      (opt.disabled ? ' disabled' : '') + (opt.rerender ? ' data-rerender' : '');
+      (opt.disabled ? ' disabled' : '') + (opt.rerender ? ' data-rerender' : '') + (opt.rich ? ' data-rich' : '');
     var input;
-    if (opt.textarea) {
+    if (opt.textarea && opt.rich) {
+      // 文字格式工具列＋客人看到的樣子（記號規則見 Logic.gs 的 richToHtml）
+      var t = ' data-target="' + esc(path) + '"';
+      input = '<div class="rtb">' +
+        '<button type="button" class="btn small" data-act="rich" data-cmd="bold"' + t + ' title="選取文字後按，再按一次取消"><b>B</b>&nbsp;粗體</button>' +
+        '<button type="button" class="btn small" data-act="rich" data-cmd="color"' + t + '><span class="rtb-a">A</span>&nbsp;文字顏色</button>' +
+        '<button type="button" class="btn small" data-act="rich" data-cmd="hr"' + t + '>―&nbsp;分隔線</button>' +
+        '<button type="button" class="btn small" data-act="rich" data-cmd="clear"' + t + '>清除格式</button>' +
+        '<span class="hint">先選取文字再按按鈕</span></div>' +
+        '<textarea rows="' + (opt.rows || 4) + '"' + attrs + '>' + esc(v == null ? '' : v) + '</textarea>' +
+        '<div class="hint">客人看到的樣子：</div><div class="rich-preview" data-preview="' + esc(path) + '">' + richToHtml(v, true) + '</div>';
+    } else if (opt.textarea) {
       input = '<textarea rows="' + (opt.rows || 4) + '"' + attrs + '>' + esc(opt.type === 'lines' ? (v || []).join('\n') : (v == null ? '' : v)) + '</textarea>';
     } else if (opt.type === 'dt') {
       input = '<input type="datetime-local" value="' + esc(isoToLocal(v)) + '"' + attrs + '>';
@@ -1413,7 +1521,7 @@ if (typeof module !== 'undefined') {
 
     h += '<div class="card"><h3>基本資料</h3>' +
       field('標題（客人頁最上面的大字）', 'title') +
-      field('引言（開團說明、結單、取貨方式等）', 'description', { textarea: true, rows: 12 }) +
+      field('引言（開團說明、結單、取貨方式等）', 'description', { textarea: true, rows: 12, rich: true }) +
       '<div class="row2">' + field('開團時間', 'openAt', { type: 'dt' }) +
       field('結單時間', 'closeAt', { type: 'dt', hint: '固定是開團當週週日中午 12:00' }) + '</div>' +
       '<button class="btn small" data-act="autoClose">依開團時間帶入當週週日 12:00</button>' +
@@ -1453,7 +1561,7 @@ if (typeof module !== 'undefined') {
       (lockI ? '' : '<button class="btn small danger" data-act="delItem" data-i="' + i + '">刪除</button>') +
       '</div><div class="grid2"><div>' + imgField(p + '.image', '建議 4:5 直式成品圖') + '</div><div>' +
       field('標題（含規格與價格，例：🍈 寶山葡萄蜜柚｜950g｜$110/袋）', p + '.title') +
-      field('說明', p + '.description', { textarea: true, rows: 6 }) +
+      field('說明', p + '.description', { textarea: true, rows: 6, rich: true }) +
       '<div class="row">' +
       (hasOpts ? '' : field('價格（元）', p + '.price', { type: 'num', min: 1, disabled: priceLocked, hint: priceLocked ? '已有訂單，不能改價' : '', lock: true })) +
       field('廠商出貨日', p + '.shipDate', { input: 'date' }) +
@@ -1496,7 +1604,7 @@ if (typeof module !== 'undefined') {
       '<div class="row2"><div><label class="f">題型</label><select data-path="' + p + '.type" data-rerender' + (lock ? ' disabled' : '') + '>' + typeOpts + '</select>' +
       (lock ? '<div class="lockhint">已有人回答，不能改題型、不能刪除</div>' : '') + '</div>' +
       field('題目', p + '.title') + '</div>' +
-      field('說明（選填，小字顯示在題目下面）', p + '.help') +
+      field('說明（選填，小字顯示在題目下面）', p + '.help', { textarea: true, rows: 2, rich: true }) +
       (isChoiceType(q.type) ? field('選項（每行一個）', p + '.choices', { textarea: true, rows: 4, type: 'lines', hint: lock ? '已有人回答：選項只能新增，不能刪除' : '', lock: lock }) : '') +
       '</div>';
   }
@@ -1533,7 +1641,109 @@ if (typeof module !== 'undefined') {
     else v = el.value;
     set(S.cur, path, v);
     markDirty();
+    if (el.hasAttribute('data-rich')) {
+      var pv = main.querySelector('[data-preview="' + path + '"]');
+      if (pv) pv.innerHTML = richToHtml(v, true);
+    }
     if (el.hasAttribute('data-rerender') && e.type === 'change') renderEditor(); else scheduleCheck();
+  }
+
+  /* ---------- 文字格式工具列（粗體、256 色、分隔線） ---------- */
+  var QUICK_COLORS = [['#B23A2E', '朱紅'], ['#DB7942', '橘'], ['#3F7A35', '綠'], ['#1A73E8', '藍'], ['#7B3FA0', '紫'], ['#3E342B', '墨']];
+  /** 256 色：16 個基本色、6×6×6 色塊、24 階灰（常見的 256 色調色盤排法） */
+  function palette256() {
+    var out = ['#000000', '#800000', '#008000', '#808000', '#000080', '#800080', '#008080', '#c0c0c0',
+      '#808080', '#ff0000', '#00ff00', '#ffff00', '#0000ff', '#ff00ff', '#00ffff', '#ffffff'];
+    var lv = [0, 95, 135, 175, 215, 255];
+    function hx(n) { return (n < 16 ? '0' : '') + n.toString(16); }
+    for (var r = 0; r < 6; r++) for (var g = 0; g < 6; g++) for (var b = 0; b < 6; b++) out.push('#' + hx(lv[r]) + hx(lv[g]) + hx(lv[b]));
+    for (var i = 0; i < 24; i++) { var v = 8 + i * 10; out.push('#' + hx(v) + hx(v) + hx(v)); }
+    return out;
+  }
+  /** 白底上的對比：太淺的顏色客人看不清楚 */
+  function contrastOnWhite(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.substr(i, 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    var L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    return 1.05 / (L + 0.05);
+  }
+  function recentColors() {
+    try { return JSON.parse(localStorage.getItem('dounan_rich_recent') || '[]').filter(function (c) { return /^#[0-9a-f]{6}$/i.test(c); }); } catch (e) { return []; }
+  }
+  function rememberColor(c) {
+    var list = [c].concat(recentColors().filter(function (x) { return x.toLowerCase() !== c.toLowerCase(); })).slice(0, 8);
+    try { localStorage.setItem('dounan_rich_recent', JSON.stringify(list)); } catch (e) { /* 無痕模式 */ }
+  }
+  function richArea(path) { return main.querySelector('textarea[data-path="' + path + '"]'); }
+  /** 把選取的文字套上格式；沒選取時插入示範字並選起來，方便直接打字取代 */
+  function applyRich(path, cmd, color, range) {
+    var ta = richArea(path);
+    if (!ta) return;
+    var v = ta.value;
+    var a = range ? range.a : ta.selectionStart, b = range ? range.b : ta.selectionEnd;
+    var sel = v.slice(a, b), rep, selA, selB;
+    if (cmd === 'hr') {
+      // 插在游標（或選取範圍的結尾），自己獨立一行
+      rep = (b > 0 && v.charAt(b - 1) !== '\n' ? '\n' : '') + '---' + (v.charAt(b) !== '\n' ? '\n' : '');
+      a = b;
+      selA = selB = a + rep.length;
+    } else if (cmd === 'clear') {
+      if (!sel) { toast('先選取要清除格式的文字'); return; }
+      rep = stripRich(sel);
+    } else {
+      var open = cmd === 'bold' ? '**' : '[' + color + ']', close = cmd === 'bold' ? '**' : '[/]';
+      if (!sel) {
+        var ph = cmd === 'bold' ? '粗體字' : '有顏色的字';
+        rep = open + ph + close;
+        selA = a + open.length;
+        selB = selA + ph.length;
+      } else if (cmd === 'bold' && /^\*\*[\s\S]*\*\*$/.test(sel) && sel.length >= 4) {
+        rep = sel.slice(2, -2); // 已經是粗體：再按一次取消
+      } else if (cmd === 'bold' && v.slice(a - 2, a) === '**' && v.slice(b, b + 2) === '**') {
+        a -= 2; b += 2; rep = sel;
+      } else {
+        // 一行一行套，避免格式跨行
+        rep = sel.split('\n').map(function (line) {
+          if (!line.trim()) return line;
+          if (cmd === 'color') line = line.replace(/^\[#[0-9A-Fa-f]{6}\]([\s\S]*)\[\/\]$/, '$1');
+          return open + line + close;
+        }).join('\n');
+      }
+    }
+    ta.value = v.slice(0, a) + rep + v.slice(b);
+    ta.focus();
+    ta.setSelectionRange(selA != null ? selA : a, selB != null ? selB : a + rep.length);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function colorDialog(path) {
+    var ta = richArea(path);
+    if (!ta) return;
+    S.richSel = { path: path, a: ta.selectionStart, b: ta.selectionEnd };
+    var recent = recentColors();
+    function chip(c, name) {
+      return '<button type="button" class="swq" data-act="richColor" data-color="' + c + '"><i style="background:' + c + '"></i>' + esc(name || c) + '</button>';
+    }
+    dialog('<h3>文字顏色</h3>' +
+      (S.richSel.a === S.richSel.b ? '<p class="hint" style="margin-top:0">沒有選取文字：會插入一段「有顏色的字」讓你改。</p>' : '') +
+      '<div class="hint">常用（直銷站設計規範的朱、綠）</div><div class="swrow">' + QUICK_COLORS.map(function (q) { return chip(q[0], q[1]); }).join('') + '</div>' +
+      (recent.length ? '<div class="hint">最近用過</div><div class="swrow">' + recent.map(function (c) { return chip(c); }).join('') + '</div>' : '') +
+      '<div class="hint">256 色</div><div class="sw256">' + palette256().map(function (c) {
+        return '<button type="button" class="sw" data-act="richColor" data-color="' + c + '" style="background:' + c + '" title="' + c + '"></button>';
+      }).join('') + '</div>' +
+      '<div class="hint">自訂</div><div class="swrow"><input type="color" id="richCustom" value="#b23a2e" style="width:60px;height:36px;padding:2px">' +
+      '<button type="button" class="btn small" data-act="richColorCustom">用這個顏色</button></div>' +
+      '<div class="acts"><button class="btn" data-act="closeDlg">取消</button></div>');
+  }
+  function pickColor(c) {
+    var r = S.richSel;
+    closeDialog();
+    if (!r || !/^#[0-9a-f]{6}$/i.test(c)) return;
+    c = c.toUpperCase();
+    rememberColor(c);
+    applyRich(r.path, 'color', c, r);
+    if (contrastOnWhite(c) < 3) toast('這個顏色比較淺，客人可能看不清楚，建議換深一點的');
   }
 
   function resizeImage(file, maxW) {
@@ -1599,6 +1809,12 @@ if (typeof module !== 'undefined') {
     var d = S.cur;
     switch (name) {
       case 'closeDlg': closeDialog(); return;
+      case 'rich':
+        if (el.getAttribute('data-cmd') === 'color') colorDialog(el.getAttribute('data-target'));
+        else applyRich(el.getAttribute('data-target'), el.getAttribute('data-cmd'));
+        return;
+      case 'richColor': pickColor(el.getAttribute('data-color')); return;
+      case 'richColorCustom': pickColor(($('richCustom') || {}).value || ''); return;
       case 'new': newPeriodDialog(''); return;
       case 'copy': newPeriodDialog(el.getAttribute('data-id')); return;
       case 'edit': openEditor(el.getAttribute('data-id')); return;
