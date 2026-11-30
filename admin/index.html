@@ -12,6 +12,7 @@
   --bg:#F6F4F0; --text:#202124; --muted:#5f6368; --border:#dadce0; --err:#d93025; --warn:#B26A00; --ok:#1E7E34;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:15px/1.55 Roboto,"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",Arial,sans-serif}
 a{color:#1a73e8}
@@ -1098,6 +1099,7 @@ if (typeof module !== 'undefined') {
     closeDialog();
     $('me').textContent = '';
     $('logout').hidden = true;
+    document.querySelector('.top nav').hidden = true;
     main.innerHTML = '<div class="card" style="max-width:520px;margin:40px auto"><h3>登入團購後台</h3>' +
       (msg ? '<p style="color:var(--warn)">' + esc(msg) + '</p>' : '') +
       '<p>用你自己的 Google 帳號登入。帳號要先由直銷站帳號加進「人員」名單。</p>' +
@@ -1805,6 +1807,7 @@ if (typeof module !== 'undefined') {
     if (!info || info.x <= Date.now()) { renderLogin(TOKEN ? '登入已過期，請重新登入。' : ''); return; }
     who = info.e;
     $('logout').hidden = false;
+    document.querySelector('.top nav').hidden = false;
   }
   api('whoami', {}, '確認帳號…').then(function (r) {
     S.me = r;
