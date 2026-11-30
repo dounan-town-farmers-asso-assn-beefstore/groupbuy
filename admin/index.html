@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>斗南直銷站團購後台</title>
+<style>
+:root{
+  --accent:#DB7942; --accent-dark:#B8602F; --accent-soft:#FDF1EA;
+  --bg:#F6F4F0; --text:#202124; --muted:#5f6368; --border:#dadce0; --err:#d93025; --warn:#B26A00; --ok:#1E7E34;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 Roboto,"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",Arial,sans-serif}
+a{color:#1a73e8}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;background:#fff;border-bottom:3px solid var(--accent);padding:10px 20px;flex-wrap:wrap}
+.brand{font-size:18px;font-weight:700}
+.top nav{display:flex;gap:4px}
+.top nav button{border:none;background:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:15px}
+.top nav button.on{background:var(--accent-soft);color:var(--accent-dark);font-weight:700}
+.me{margin-left:auto;font-size:13px;color:var(--muted)}
+main{max-width:1080px;margin:0 auto;padding:16px 20px 80px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
+.bar h2{margin:0;font-size:20px}
+.bar.sticky{position:sticky;top:58px;z-index:4;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--border)}
+.spacer{flex:1}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:17px}
+.empty{color:var(--muted);text-align:center;padding:40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;text-decoration:none;color:var(--text);white-space:nowrap}
+.btn:hover{background:#f8f8f8}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.warn{border-color:#e0a060;color:var(--warn);font-weight:700}
+.btn.danger{color:var(--err)}
+.btn.small{min-height:32px;padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.b-gray{background:#eceff1;color:#455a64}.b-blue{background:#e3f2fd;color:#1565c0}.b-green{background:#e6f4ea;color:var(--ok)}
+.b-orange{background:#fff3e0;color:var(--warn)}.b-dark{background:#e0e0e0;color:#333}
+.prow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pmain{flex:1;min-width:260px}
+.pid{font-weight:700}
+.ptitle{font-size:16px;margin:2px 0}
+.pmeta{font-size:13px;color:var(--muted)}
+.pact{display:flex;gap:8px;flex-wrap:wrap}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input[type=text],input[type=url],input[type=number],input[type=date],input[type=datetime-local],input[type=email],select,textarea{
+  width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:#fff}
+textarea{resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+input:disabled,select:disabled{background:#f3f3f3;color:#777}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.lockhint{font-size:12px;color:var(--warn)}
+.grid2{display:grid;grid-template-columns:220px 1fr;gap:18px}
+.imgbox{border:1px dashed var(--border);border-radius:8px;padding:8px;text-align:center;background:#fafafa}
+.imgbox img{max-width:100%;max-height:260px;display:block;margin:0 auto 8px;border-radius:4px}
+.imgbox.wide img{max-height:160px}
+.noimg{color:var(--muted);font-size:13px;padding:30px 0}
+.item-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.item-head b{font-size:16px}
+.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.soldout{opacity:.6}
+.opts{margin-top:12px;border-top:1px solid #eee;padding-top:10px}
+.opt{display:grid;grid-template-columns:1fr 110px auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.notice{background:#fff8e1;border:1px solid #f2d48a;border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.checkbox-list{margin:0;padding-left:20px}
+.checkbox-list li{margin:3px 0}
+.errs li{color:var(--err)}.warns li{color:var(--warn)}
+.okmsg{color:var(--ok);font-weight:700}
+.dirty{font-size:13px;color:var(--warn);font-weight:700;display:none}
+.dirty.on{display:inline}
+table.log{width:100%;border-collapse:collapse;font-size:14px}
+table.log th,table.log td{border-bottom:1px solid #eee;padding:6px 8px;text-align:left;vertical-align:top}
+.sec{display:flex;align-items:center;gap:8px;margin:22px 0 8px;font-size:16px;font-weight:700;color:var(--muted)}
+.sec .n{font-weight:400}
+.entry{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.entry input{flex:1;min-width:240px;font-size:14px;background:#fafafa}
+.plink{font-size:13px;color:var(--muted);margin-top:4px;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 18px;border-radius:6px;display:none;z-index:20}
+.toast.on{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:15;padding:16px}
+.modal.on{display:flex}
+.dialog{background:#fff;border-radius:10px;max-width:560px;width:100%;padding:20px 22px;max-height:85vh;overflow:auto}
+.dialog h3{margin:0 0 10px}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.dialog pre{white-space:pre-wrap;font:inherit;margin:0}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:30;font-size:16px}
+.busy.on{display:flex}
+.spin{width:40px;height:40px;border:4px solid #f3d3c1;border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:760px){
+  main{padding:12px 10px 80px}
+  .grid2{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr 1fr}
+  .row2{grid-template-columns:1fr}
+  .opt{grid-template-columns:1fr 90px}
+  .bar.sticky{top:96px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">斗南直銷站團購後台</div>
+  <nav>
+    <button type="button" data-nav="list">團購</button>
+    <button type="button" data-nav="staff">人員</button>
+    <button type="button" data-nav="log">紀錄</button>
+  </nav>
+  <div class="me"><span id="me"></span> <button type="button" class="btn small" id="logout" hidden>登出</button></div>
+</header>
+<main id="main"><div class="card empty">載入中…</div></main>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"></div>
+<div class="busy" id="busy"><div class="spin"></div><div id="busyText">處理中…</div></div>
+<script>var BOOT = null;</script>
+<script>var ADMIN_CONFIG = {"api":"https://script.google.com/macros/s/AKfycbyK_uNRmWyKGyivNvPmn8CjT9DEyV_HX8aSaCAlNcMgGHO8zvp5nclR2g8k1IcGDnml2g/exec","login":"https://script.google.com/macros/s/AKfycbxdAlestCklc6OI5JuWFDUyiC7DBQ1OF3YXe9U55KSydaPmRhjG8gI93hpYmCuxAJIl/exec","env":"prod"};</script>
+<!--DEV_INJECT-->
+<script>/**
+ * 斗南直銷站團購網頁：共用邏輯
+ * 這個檔不呼叫任何 Apps Script 服務，本機 Node 測試與預覽頁也直接載入同一份。
+ * 規格：團購/_團購網頁/規格_v1.md
+ */
+
+var STORE = {
+  name: '斗南鎮農會農民直銷站',
+  address: '雲林縣斗南鎮大同路10號',
+  phone: '05-5970066',
+  tel: '055970066',
+  lineId: '@pbc1820t',
+  hours: '週一～六 09:00–18:00／週日 09:00–17:00'
+};
+
+var DEFAULTS = {
+  arrivalDays: 1,       // 預計到貨日＝出貨日＋幾天
+  max: 20,              // 數量下拉最多到幾
+  pickupLastOffset: 2   // 「到貨後 3 天內」：到貨當天算第 1 天，所以最晚是到貨日＋2
+};
+
+var INTERNAL_PHONE = '777';
+var AGREE_OPTION = '我已了解，會在到貨後 3 天內到店取貨';
+var DEFAULT_AGREE_TITLE = '❗ 我已了解取貨規定（必填）❗\n\n' +
+  '團購多為冷凍、冷藏品，到貨後請於 3 天內到店取貨，風味才不會打折 ❄️\n\n' +
+  '到貨會在團購群組公告，看到通知再過來就好。\n' +
+  '真的來不及請先用 LINE 官方帳號聯繫，\n\n' +
+  'LINE ID：@pbc1820t';
+var CANCEL_MARK = '取消';
+var BAG_REMINDER = '貼心小提醒：取貨時記得帶環保購物袋';
+var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+var TPE_OFFSET_MS = 8 * 3600 * 1000;
+
+/* ---------- 日期 ---------- */
+
+function pad2_(n) { return (n < 10 ? '0' : '') + n; }
+function pad3_(n) { return (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
+
+function ymdToUtcMs(ymd) {
+  var p = String(ymd).split('-');
+  return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+}
+function utcMsToYmd(ms) {
+  var d = new Date(ms);
+  return d.getUTCFullYear() + '-' + pad2_(d.getUTCMonth() + 1) + '-' + pad2_(d.getUTCDate());
+}
+function isValidYmd(s) {
+  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && utcMsToYmd(ymdToUtcMs(s)) === s;
+}
+function addDays(ymd, n) { return utcMsToYmd(ymdToUtcMs(ymd) + n * 86400000); }
+function weekdayOf(ymd) { return new Date(ymdToUtcMs(ymd)).getUTCDay(); }
+/** 2026-12-10 → 12/10（四） */
+function mdLabel(ymd) {
+  var p = ymd.split('-');
+  return (+p[1]) + '/' + (+p[2]) + '（' + WEEKDAYS[weekdayOf(ymd)] + '）';
+}
+/** 台北時間的日期＋時刻（'09:00'）→ UTC 毫秒 */
+function tpeToUtcMs(ymd, hhmm) {
+  var t = hhmm.split(':');
+  return ymdToUtcMs(ymd) + (+t[0]) * 3600000 + (+t[1]) * 60000 - TPE_OFFSET_MS;
+}
+/** UTC 毫秒 → 台北時間 {ymd, hhmm} */
+function tpeParts(ms) {
+  var d = new Date(ms + TPE_OFFSET_MS);
+  return {
+    ymd: utcMsToYmd(d.getTime()),
+    hhmm: pad2_(d.getUTCHours()) + ':' + pad2_(d.getUTCMinutes())
+  };
+}
+/** UTC 毫秒 → 2026/12/04 18:32 */
+function tpeLabel(ms) {
+  var p = tpeParts(ms);
+  return p.ymd.replace(/-/g, '/') + ' ' + p.hhmm;
+}
+/** 結單時間 → 12/6（日）中午 12:00 */
+function closeLabel(iso) {
+  var p = tpeParts(Date.parse(iso));
+  var h = +p.hhmm.split(':')[0];
+  var when = h === 12 ? '中午 ' : h < 12 ? '上午 ' : '下午 ';
+  return mdLabel(p.ymd) + when + p.hhmm;
+}
+function pickupHours(ymd) {
+  return { start: '09:00', end: weekdayOf(ymd) === 0 ? '17:00' : '18:00' };
+}
+function utcStamp(ms) {
+  var d = new Date(ms);
+  return d.getUTCFullYear() + pad2_(d.getUTCMonth() + 1) + pad2_(d.getUTCDate()) + 'T' +
+    pad2_(d.getUTCHours()) + pad2_(d.getUTCMinutes()) + pad2_(d.getUTCSeconds()) + 'Z';
+}
+
+/* ---------- 品項 ---------- */
+
+/** 「🍈 寶山葡萄蜜柚｜950～1050g｜$110/袋」→「寶山葡萄蜜柚」；去掉開頭符號與【品牌】 */
+function shortName(title) {
+  var full = String(title || '').trim();
+  var s = full.split('｜')[0];
+  s = s.replace(/^[^\u4e00-\u9fffA-Za-z0-9【（(]+/, '');
+  s = s.replace(/^【[^】]*】\s*/, '');
+  s = s.trim();
+  return s || full;
+}
+
+/**
+ * 把每期資料攤平成「一個數量欄＝一行」：單品一行，多口味每種口味一行。
+ * key 用品項／口味的穩定編號（id）；舊資料沒有 id 時退回用順序（i0、i3o1）。
+ */
+function flattenLines(data) {
+  var out = [];
+  (data.items || []).forEach(function (it, i) {
+    var itemKey = it.id || ('i' + i);
+    var base = {
+      itemIndex: i,
+      itemKey: itemKey,
+      shipDate: it.shipDate || '',
+      arrivalDays: it.arrivalDays == null ? DEFAULTS.arrivalDays : it.arrivalDays,
+      max: it.max || DEFAULTS.max
+    };
+    if (it.options && it.options.length) {
+      it.options.forEach(function (op, j) {
+        out.push({
+          key: op.id || ('i' + i + 'o' + j),
+          itemKey: itemKey,
+          itemIndex: i,
+          optionIndex: j,
+          colTitle: op.title,
+          name: op.name || shortName(op.title),
+          price: op.price,
+          shipDate: op.shipDate || base.shipDate,
+          arrivalDays: op.arrivalDays == null ? base.arrivalDays : op.arrivalDays,
+          max: op.max || base.max,
+          soldOut: !!(it.soldOut || op.soldOut)
+        });
+      });
+    } else {
+      out.push({
+        key: itemKey,
+        itemKey: itemKey,
+        itemIndex: i,
+        optionIndex: -1,
+        colTitle: it.title,
+        name: it.name || shortName(it.title),
+        price: it.price,
+        shipDate: base.shipDate,
+        arrivalDays: base.arrivalDays,
+        max: base.max,
+        soldOut: !!it.soldOut
+      });
+    }
+  });
+  return out;
+}
+
+/* ---------- 自訂題目 ---------- */
+
+var QUESTION_TYPES = {
+  short: '簡答',
+  paragraph: '段落',
+  radio: '單選',
+  checkbox: '核取方塊',
+  select: '下拉選單'
+};
+function isChoiceType(t) { return t === 'radio' || t === 'checkbox' || t === 'select'; }
+function activeQuestions(data) {
+  return (data.questions || []).filter(function (q) { return !q.disabled; });
+}
+
+/* ---------- 團購編號 ---------- */
+
+/**
+ * 團購編號：開團日期 MMDD，同一天開第二團起加大寫字母（1204、1204B、1204C…）。
+ * 訂單編號＝團購編號-流水號（1204B-007）。
+ */
+var PERIOD_ID_PATTERN = /^\d{4}[A-Z]?$/;
+function isPeriodId(s) { return PERIOD_ID_PATTERN.test(String(s || '')); }
+
+/** 依 MMDD 找第一個沒用過的編號：1204 → 1204B → 1204C…；26 個都用掉回傳空字串 */
+function nextPeriodId(mmdd, usedIds) {
+  var used = {};
+  (usedIds || []).forEach(function (x) { used[String(x).toUpperCase()] = true; });
+  if (!/^\d{4}$/.test(String(mmdd || ''))) return '';
+  if (!used[mmdd]) return mmdd;
+  for (var c = 66; c <= 90; c++) {
+    var id = mmdd + String.fromCharCode(c);
+    if (!used[id]) return id;
+  }
+  return '';
+}
+
+/* ---------- 編號與正規化 ---------- */
+
+var ID_PATTERN = /^[A-Za-z][A-Za-z0-9_]{1,31}$/;
+function newId(prefix, used) {
+  var id;
+  do {
+    id = prefix + Math.random().toString(36).slice(2, 8);
+  } while (used && used[id]);
+  if (used) used[id] = true;
+  return id;
+}
+
+/** 補齊 id、狀態等欄位（建立或存檔時用），回傳同一個物件 */
+function normalizePeriod(data) {
+  var used = {};
+  (data.items || []).forEach(function (it) {
+    if (it.id) used[it.id] = true;
+    (it.options || []).forEach(function (op) { if (op.id) used[op.id] = true; });
+  });
+  (data.questions || []).forEach(function (q) { if (q.id) used[q.id] = true; });
+  (data.items || []).forEach(function (it) {
+    if (!it.id) it.id = newId('it_', used);
+    (it.options || []).forEach(function (op) { if (!op.id) op.id = newId('op_', used); });
+  });
+  data.questions = data.questions || [];
+  data.questions.forEach(function (q) {
+    if (!q.id) q.id = newId('q_', used);
+    if (!q.type) q.type = 'short';
+    if (!isChoiceType(q.type)) q.choices = [];
+  });
+  if (!data.status) data.status = 'draft';
+  if (typeof data.version !== 'number') data.version = 0;
+  return data;
+}
+
+/**
+ * 已有訂單時，新舊資料比較：價格不能改、品項口味不能刪、題目不能刪或改題型、選項不能刪。
+ * 回傳違規訊息陣列（空陣列＝可以存）。
+ */
+function lockViolations(oldData, newData) {
+  var errs = [];
+  var newLines = {};
+  flattenLines(newData).forEach(function (l) { newLines[l.key] = l; });
+  flattenLines(oldData).forEach(function (ol) {
+    var nl = newLines[ol.key];
+    if (!nl) {
+      errs.push('「' + ol.name + '」已經有人訂了，不能刪除；不賣了請改成停售');
+    } else if (nl.price !== ol.price) {
+      errs.push('「' + ol.name + '」已經有人訂了，不能改價格（原本 $' + ol.price + '）；要改價請停售後另外新增一個品項');
+    }
+  });
+  var newQs = {};
+  (newData.questions || []).forEach(function (q) { newQs[q.id] = q; });
+  (oldData.questions || []).forEach(function (oq) {
+    var nq = newQs[oq.id];
+    if (!nq) {
+      errs.push('題目「' + oq.title + '」已經有人回答，不能刪除；不用了請改成停用');
+      return;
+    }
+    if (nq.type !== oq.type) errs.push('題目「' + oq.title + '」已經有人回答，不能改題型');
+    (oq.choices || []).forEach(function (c) {
+      if ((nq.choices || []).indexOf(c) < 0) errs.push('題目「' + oq.title + '」的選項「' + c + '」已經有人選過，不能刪除');
+    });
+  });
+  return errs;
+}
+
+/** 給網頁用的本期資料（不含試算表 ID 等內部欄位） */
+function publicPeriod(data, imageUrlFromId) {
+  var lines = flattenLines(data);
+  function img(o) {
+    if (!o) return '';
+    if (o.url) return o.url;
+    if (o.fileId && imageUrlFromId) return imageUrlFromId(o.fileId);
+    return '';
+  }
+  return {
+    periodId: data.periodId,
+    title: data.title,
+    description: data.description || '',
+    headerImageUrl: img(data.headerImage),
+    overview: data.overview ? { title: data.overview.title || '', imageUrl: img(data.overview) } : null,
+    openAt: data.openAt,
+    closeAt: data.closeAt,
+    closeLabel: data.closeAt ? closeLabel(data.closeAt) : '',
+    lineGroupUrl: data.lineGroupUrl || '',
+    agreeTitle: data.agreeTitle || DEFAULT_AGREE_TITLE,
+    agreeOption: AGREE_OPTION,
+    items: (data.items || []).map(function (it, i) {
+      return {
+        title: it.title,
+        description: it.description || '',
+        imageUrl: img(it.image),
+        imageTitle: (it.image && it.image.title) || '',
+        lines: lines.filter(function (l) { return l.itemIndex === i && !l.soldOut; }).map(function (l) {
+          return { key: l.key, title: l.colTitle, max: l.max, price: l.price };
+        })
+      };
+    }).filter(function (it) { return it.lines.length > 0; }),
+    questions: activeQuestions(data).map(function (q) {
+      return { id: q.id, type: q.type, title: q.title, help: q.help || '', required: !!q.required, choices: q.choices || [] };
+    })
+  };
+}
+
+/* ---------- 開團列表卡片 ---------- */
+
+function imageRef_(o) {
+  if (!o) return null;
+  if (o.fileId) return { fileId: o.fileId };
+  if (o.url) return { url: o.url };
+  return null;
+}
+
+/** 存進團購清單的小摘要：列表頁不用打開每一團的資料檔 */
+function cardSummary(data) {
+  var lines = flattenLines(data);
+  var visible = (data.items || []).filter(function (it, i) {
+    return lines.some(function (l) { return l.itemIndex === i && !l.soldOut; });
+  });
+  return {
+    itemCount: visible.length,
+    headerImage: imageRef_(data.headerImage),
+    thumbs: visible.map(function (it) { return imageRef_(it.image); }).filter(function (x) { return x; }).slice(0, 3)
+  };
+}
+
+/** 客人列表頁的一張卡片 */
+function publicCard(entry, imageUrlFromId) {
+  var c = entry.card || {};
+  function img(o, w) {
+    if (!o) return '';
+    if (o.url) return o.url;
+    if (o.fileId && imageUrlFromId) return imageUrlFromId(o.fileId, w);
+    return '';
+  }
+  return {
+    periodId: entry.periodId,
+    title: entry.title || '',
+    closeAt: entry.closeAt,
+    closeLabel: entry.closeAt ? closeLabel(entry.closeAt) : '',
+    headerImageUrl: img(c.headerImage, 1000),
+    thumbs: (c.thumbs || []).map(function (o) { return img(o, 400); }).filter(function (u) { return u; }),
+    itemCount: c.itemCount || 0
+  };
+}
+
+/* ---------- 每團資料檢查 ---------- */
+
+function checkPeriodData(data) {
+  var errors = [], warnings = [];
+  if (!data || typeof data !== 'object') return { errors: ['資料檔不是 JSON 物件'], warnings: warnings };
+  if (!isPeriodId(data.periodId)) errors.push('團購編號要是開團日期 4 位數字，同一天第二團起加英文大寫字母（例如 1204、1204B）');
+  if (!data.title) errors.push('缺 title');
+  var open = Date.parse(data.openAt), close = Date.parse(data.closeAt);
+  if (isNaN(open)) errors.push('openAt 不是有效時間（例：2026-12-04T09:00:00+08:00）');
+  if (isNaN(close)) errors.push('closeAt 不是有效時間（例：2026-12-06T12:00:00+08:00）');
+  if (!isNaN(open) && !isNaN(close)) {
+    if (close <= open) errors.push('closeAt 要晚於 openAt');
+    var cp = tpeParts(close);
+    if (!data.allowAnyCloseTime && (weekdayOf(cp.ymd) !== 0 || cp.hhmm !== '12:00')) {
+      errors.push('結單時間是 ' + closeLabel(data.closeAt) + '，不是週日中午 12:00（真的要例外，資料檔加 "allowAnyCloseTime": true）');
+    }
+  }
+  if (!data.items || !data.items.length) errors.push('沒有任何品項');
+  if (!data.headerImage) warnings.push('沒有頁首圖 headerImage');
+  if (!data.lineGroupUrl) warnings.push('沒有團購群組連結 lineGroupUrl（結單頁會少一個按鈕）');
+  if (data.pickupLastOffset != null && !(data.pickupLastOffset >= 0 && data.pickupLastOffset <= 7)) {
+    errors.push('pickupLastOffset 要是 0～7');
+  }
+  var lines = data.items && data.items.length ? flattenLines(data) : [];
+  var seen = {};
+  lines.forEach(function (l) {
+    var where = '第 ' + (l.itemIndex + 1) + ' 項' + (l.optionIndex >= 0 ? '第 ' + (l.optionIndex + 1) + ' 個口味' : '') + '「' + (l.colTitle || '') + '」';
+    if (!l.colTitle) errors.push(where + '缺標題');
+    if (seen[l.colTitle]) warnings.push(where + '標題和其他品項一樣，試算表會有兩欄同名，建議改得能分辨');
+    seen[l.colTitle] = true;
+    if (!(typeof l.price === 'number' && l.price > 0 && Math.floor(l.price) === l.price)) errors.push(where + '缺單價 price，或不是正整數');
+    if (l.shipDate && !isValidYmd(l.shipDate)) errors.push(where + '出貨日 shipDate 格式要是 2026-12-08');
+    if (!l.shipDate) warnings.push(where + '沒有出貨日，收據會寫「到貨日依群組公告」，不進行事曆');
+    if (!(l.arrivalDays >= 0 && l.arrivalDays <= 14 && Math.floor(l.arrivalDays) === l.arrivalDays)) errors.push(where + 'arrivalDays 要是 0～14 的整數');
+    if (!(l.max >= 1 && l.max <= 99 && Math.floor(l.max) === l.max)) errors.push(where + 'max 要是 1～99 的整數');
+    if (l.shipDate && isValidYmd(l.shipDate) && !isNaN(close) && l.shipDate < tpeParts(close).ymd) {
+      warnings.push(where + '出貨日早於結單日，請再確認');
+    }
+  });
+  (data.items || []).forEach(function (it, i) {
+    if (!it.image || !(it.image.fileId || it.image.url)) warnings.push('第 ' + (i + 1) + ' 項沒有商品圖');
+  });
+  if (lines.length && lines.every(function (l) { return l.soldOut; })) warnings.push('所有品項都停售了，客人會看不到任何品項');
+
+  var ids = {};
+  function checkId(id, where) {
+    if (id == null) return;
+    if (!ID_PATTERN.test(String(id))) errors.push(where + '的編號「' + id + '」格式不對');
+    else if (ids[id]) errors.push(where + '的編號「' + id + '」重複');
+    ids[id] = true;
+  }
+  (data.items || []).forEach(function (it, i) {
+    checkId(it.id, '第 ' + (i + 1) + ' 項');
+    (it.options || []).forEach(function (op, j) { checkId(op.id, '第 ' + (i + 1) + ' 項第 ' + (j + 1) + ' 個口味'); });
+  });
+  (data.questions || []).forEach(function (q, i) {
+    var where = '第 ' + (i + 1) + ' 題「' + (q.title || '') + '」';
+    checkId(q.id, where);
+    if (!q.title || !String(q.title).trim()) errors.push(where + '缺題目文字');
+    if (!QUESTION_TYPES[q.type]) errors.push(where + '題型不對（可用：簡答、段落、單選、核取方塊、下拉選單）');
+    if (isChoiceType(q.type)) {
+      var ch = q.choices || [];
+      if (!ch.length) errors.push(where + '是選擇題，至少要有一個選項');
+      var seenC = {};
+      ch.forEach(function (c) {
+        if (!String(c).trim()) errors.push(where + '有空白選項');
+        if (seenC[c]) errors.push(where + '選項「' + c + '」重複');
+        seenC[c] = true;
+      });
+    }
+  });
+  return { errors: errors, warnings: warnings };
+}
+
+/* ---------- 訂單檢查 ---------- */
+
+function normalizePhone(s) {
+  return String(s || '')
+    .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[\s\-－—–()（）.]/g, '')
+    .replace(/^\+?886/, '0');
+}
+function isValidPhone(p) {
+  return /^09\d{8}$/.test(p) || /^0[2-8]\d{7,8}$/.test(p) || p === INTERNAL_PHONE;
+}
+function maskPhone(p) {
+  if (p === INTERNAL_PHONE) return p;
+  if (/^09\d{8}$/.test(p)) return p.slice(0, 4) + '-***-' + p.slice(-3);
+  return p.slice(0, 2) + '-***-' + p.slice(-3);
+}
+
+/**
+ * payload: { periodId, qty: {key: n}, name, phone, note, agree, nonce }
+ * 回傳 { ok, errors: {items|name|phone|agree|note: 訊息}, clean }
+ */
+function validateOrder(data, payload) {
+  payload = payload || {};
+  var errors = {};
+  var qtyIn = payload.qty || {};
+  var qty = {};
+  var any = false;
+  flattenLines(data).forEach(function (l) {
+    var v = qtyIn[l.key];
+    if (v === undefined || v === null || v === '' || v === 0 || v === '0') return;
+    var n = Number(v);
+    if (l.soldOut) {
+      errors.items = '「' + l.name + '」已經停售了，請重新整理頁面再選一次';
+      return;
+    }
+    if (!(n >= 1 && n <= l.max && Math.floor(n) === n)) {
+      errors.items = '「' + l.name + '」的數量不正確，請重新選擇';
+      return;
+    }
+    qty[l.key] = n;
+    any = true;
+  });
+  if (!any && !errors.items) errors.items = '請至少選一個品項的數量';
+
+  var answers = {};
+  var ansIn = payload.answers || {};
+  activeQuestions(data).forEach(function (q) {
+    var v = ansIn[q.id];
+    var val;
+    if (q.type === 'checkbox') {
+      var picked = Array.isArray(v) ? v.map(String) : [];
+      picked = (q.choices || []).filter(function (c) { return picked.indexOf(String(c)) >= 0; });
+      if (q.required && !picked.length) errors[q.id] = '這是必填問題';
+      answers[q.id] = picked.join('、');
+      return;
+    }
+    if (isChoiceType(q.type)) {
+      val = v == null ? '' : String(v);
+      if (val && (q.choices || []).map(String).indexOf(val) < 0) val = '';
+      if (q.required && !val) errors[q.id] = '這是必填問題';
+      answers[q.id] = val;
+      return;
+    }
+    val = String(v == null ? '' : v).trim();
+    var limit = q.type === 'paragraph' ? 1000 : 200;
+    if (val.length > limit) errors[q.id] = '內容太長了，請縮短一點';
+    else if (q.required && !val) errors[q.id] = '這是必填問題';
+    answers[q.id] = val;
+  });
+  var name = String(payload.name || '').replace(/\s+/g, ' ').trim();
+  if (!name) errors.name = '這是必填問題';
+  else if (name.length > 30) errors.name = '姓名太長了，請再確認';
+  var phoneRaw = String(payload.phone || '').trim();
+  var phone = normalizePhone(phoneRaw);
+  if (!phoneRaw) errors.phone = '這是必填問題';
+  else if (!isValidPhone(phone)) errors.phone = '電話號碼格式不對，請再檢查一次（手機是 09 開頭，共 10 碼）';
+  var note = String(payload.note || '').trim();
+  if (note.length > 100) errors.note = '備註太長了，請縮短一點';
+  if (payload.agree !== true) errors.agree = '請勾選「' + AGREE_OPTION + '」';
+  var ok = Object.keys(errors).length === 0;
+  return { ok: ok, errors: errors, clean: ok ? { qty: qty, name: name, phone: phone, note: note, answers: answers } : null };
+}
+
+/* ---------- 取貨趟數 ---------- */
+
+/**
+ * entries: [{ name, qty, shipDate, arrivalDays }]（只放有買的）
+ * 依預計到貨日排序；從最早到貨的開始，把落在它取貨期限內的品項放同一趟，
+ * 這一趟的取貨日＝其中最晚到的那天。沒有出貨日的放 unscheduled。
+ */
+function computeTrips(entries, lastOffset) {
+  var off = lastOffset == null ? DEFAULTS.pickupLastOffset : lastOffset;
+  var sched = [], unscheduled = [];
+  entries.forEach(function (e) {
+    if (e.shipDate) {
+      sched.push({ entry: e, arrival: addDays(e.shipDate, e.arrivalDays == null ? DEFAULTS.arrivalDays : e.arrivalDays) });
+    } else {
+      unscheduled.push(e);
+    }
+  });
+  sched.sort(function (a, b) { return a.arrival < b.arrival ? -1 : a.arrival > b.arrival ? 1 : 0; });
+  var trips = [];
+  var i = 0;
+  while (i < sched.length) {
+    var deadline = addDays(sched[i].arrival, off);
+    var group = [];
+    while (i < sched.length && sched[i].arrival <= deadline) {
+      group.push(sched[i]);
+      i++;
+    }
+    trips.push({
+      date: group[group.length - 1].arrival,
+      deadline: deadline,
+      entries: group.map(function (g) { return g.entry; })
+    });
+  }
+  return { trips: trips, unscheduled: unscheduled };
+}
+
+/* ---------- 收據 ---------- */
+
+function buildReceipt(data, clean, orderId, createdAtMs) {
+  var items = [];
+  var total = 0;
+  flattenLines(data).forEach(function (l) {
+    var q = clean.qty[l.key] || 0;
+    if (!q) return;
+    items.push({ key: l.key, name: l.name, qty: q, price: l.price, subtotal: q * l.price, shipDate: l.shipDate, arrivalDays: l.arrivalDays });
+    total += q * l.price;
+  });
+  var t = computeTrips(items, data.pickupLastOffset);
+  return {
+    periodId: data.periodId,
+    periodTitle: data.title,
+    orderId: orderId,
+    createdAt: tpeLabel(createdAtMs),
+    name: clean.name,
+    phoneMasked: maskPhone(clean.phone),
+    items: items.map(function (it) { return { name: it.name, qty: it.qty, price: it.price, subtotal: it.subtotal }; }),
+    total: total,
+    trips: tripsForDisplay_(t.trips.map(function (tr) {
+      return { date: tr.date, deadline: tr.deadline, items: tr.entries.map(function (e) { return { name: e.name, qty: e.qty }; }) };
+    })),
+    unscheduled: t.unscheduled.map(function (e) { return { name: e.name, qty: e.qty }; }),
+    store: STORE
+  };
+}
+
+function tripsForDisplay_(trips) {
+  return trips.map(function (tr, i) {
+    var p = tr.date.split('-');
+    return {
+      no: i + 1,
+      date: tr.date,
+      dateLabel: mdLabel(tr.date),
+      md: (+p[1]) + '/' + (+p[2]),
+      wd: WEEKDAYS[weekdayOf(tr.date)],
+      deadline: tr.deadline,
+      deadlineLabel: mdLabel(tr.deadline),
+      sameDay: tr.date === tr.deadline,
+      limitText: tr.date === tr.deadline ? '請在當天取貨' : '最晚 ' + mdLabel(tr.deadline) + '前取貨',
+      hours: pickupHours(tr.date),
+      items: tr.items
+    };
+  });
+}
+
+/** 試算表「預計取貨日」欄：12/10（四）／12/15（二）／部分依群組公告 */
+function pickupSummary(receipt) {
+  var parts = receipt.trips.map(function (t) { return t.dateLabel; });
+  if (receipt.unscheduled.length) parts.push(parts.length ? '部分依群組公告' : '依群組公告');
+  return parts.join('／');
+}
+
+/* ---------- 試算表 ---------- */
+
+/*
+ * 試算表欄位用「欄位編號清單」對應（每期資料的 sheet.columns）：
+ *   ts, orderId, 各品項／口味 key…, name, phone, note, 各題目 id…, agree, pickup, status
+ * 新增品項插在 name 前面、新增題目插在 agree 前面；舊欄位永遠不動，舊訂單就不會錯位。
+ */
+var FIXED_COLUMNS = {
+  ts: '時間戳記',
+  orderId: '訂單編號',
+  name: '您的姓名',
+  phone: '電話號碼',
+  note: '員編/備註',
+  agree: '我已了解取貨規定',
+  pickup: '預計取貨日',
+  status: '狀態'
+};
+
+function defaultColumns(data) {
+  return ['ts', 'orderId']
+    .concat(flattenLines(data).map(function (l) { return l.key; }))
+    .concat(['name', 'phone', 'note'])
+    .concat((data.questions || []).map(function (q) { return q.id; }))
+    .concat(['agree', 'pickup', 'status']);
+}
+
+/** 在舊欄位清單上補新的品項／題目，回傳新清單與要插入的位置（由前往後依序插入） */
+function mergeColumns(oldColumns, data) {
+  var cols = oldColumns.slice();
+  var inserts = [];
+  flattenLines(data).forEach(function (l) {
+    if (cols.indexOf(l.key) >= 0) return;
+    var at = cols.indexOf('name');
+    cols.splice(at, 0, l.key);
+    inserts.push({ key: l.key, index: at });
+  });
+  (data.questions || []).forEach(function (q) {
+    if (cols.indexOf(q.id) >= 0) return;
+    var at = cols.indexOf('agree');
+    cols.splice(at, 0, q.id);
+    inserts.push({ key: q.id, index: at });
+  });
+  return { columns: cols, inserts: inserts };
+}
+
+function columnTitles(columns, data) {
+  var lines = {};
+  flattenLines(data).forEach(function (l) { lines[l.key] = l; });
+  var qs = {};
+  (data.questions || []).forEach(function (q) { qs[q.id] = q; });
+  return columns.map(function (k) {
+    if (FIXED_COLUMNS[k]) return FIXED_COLUMNS[k];
+    if (lines[k]) return lines[k].colTitle + (lines[k].soldOut ? '（停售）' : '');
+    if (qs[k]) return qs[k].title + (qs[k].disabled ? '（停用）' : '');
+    return k;
+  });
+}
+
+/** 一張訂單一列，欄位順序照 columns */
+function orderRowFor(columns, clean, orderId, timestamp, pickupText) {
+  var fixed = {
+    ts: timestamp,
+    orderId: orderId,
+    name: clean.name,
+    phone: clean.phone,
+    note: clean.note,
+    agree: AGREE_OPTION,
+    pickup: pickupText,
+    status: ''
+  };
+  return columns.map(function (k) {
+    if (Object.prototype.hasOwnProperty.call(fixed, k)) return fixed[k];
+    if (clean.qty && clean.qty[k]) return clean.qty[k];
+    if (clean.answers && Object.prototype.hasOwnProperty.call(clean.answers, k)) return clean.answers[k];
+    return '';
+  });
+}
+
+function colLetter(n) {
+  var s = '';
+  while (n > 0) {
+    var m = (n - 1) % 26;
+    s = String.fromCharCode(65 + m) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+/**
+ * 統計分頁的內容（值與公式），左上角從 A1 開始寫入。
+ * 公式都讀「訂單」分頁，店員改數量或把狀態改成「取消」會自動重算。
+ */
+function buildStatsValues(columns, data, periodId, orderSheetName) {
+  var S = "'" + (orderSheetName || '訂單') + "'!";
+  var lines = flattenLines(data);
+  var K = lines.length;
+  function col(key) {
+    var i = columns.indexOf(key);
+    if (i < 0) throw new Error('試算表欄位對照找不到「' + key + '」');
+    var c = colLetter(i + 1);
+    return '$' + c + '$2:$' + c;
+  }
+  var B = col('orderId');
+  var P = col('phone');
+  var ST = col('status');
+  var valid = '(' + S + B + '<>"")*(' + S + ST + '<>"' + CANCEL_MARK + '")';
+  var cust = valid + '*(' + S + P + '&""<>"' + INTERNAL_PHONE + '")';
+  var intl = valid + '*(' + S + P + '&""="' + INTERNAL_PHONE + '")';
+  // 每張訂單的金額＝各品項數量 × 統計分頁上的單價，逐欄相加（品項欄不必相鄰）
+  var amounts = '(' + lines.map(function (l, i) {
+    return 'IFERROR(' + S + col(l.key) + '*1,0)*$B$' + (4 + i);
+  }).join('+') + ')';
+
+  var rows = [];
+  rows.push([periodId + ' 團購統計（自動計算，請不要手動修改）', '', '', '']);
+  rows.push(['狀態填「' + CANCEL_MARK + '」的訂單不計入；電話 ' + INTERNAL_PHONE + ' 算直銷站叫貨', '', '', '']);
+  rows.push(['品項', '單價', '總數量', '金額合計']);
+  lines.forEach(function (l, i) {
+    var r = 4 + i;
+    var qc = col(l.key).split(':$')[1];
+    rows.push([
+      l.colTitle + (l.soldOut ? '（停售）' : ''),
+      l.price,
+      '=SUMIFS(' + S + '$' + qc + '$2:$' + qc + ',' + S + B + ',"<>",' + S + ST + ',"<>' + CANCEL_MARK + '")',
+      '=B' + r + '*C' + r
+    ]);
+  });
+  var last = 3 + K;
+  rows.push(['合計', '', '=SUM(C4:C' + last + ')', '=SUM(D4:D' + last + ')']);
+  rows.push(['', '', '', '']);
+  var h = rows.length + 1; // 摘要表頭所在列
+  rows.push(['', '本期訂單總計', '訂購人次', '平均客單價']);
+  var rc = h + 1, ri = h + 2, rt = h + 3;
+  rows.push(['客人訂單', '=ARRAYFORMULA(SUMPRODUCT(' + cust + ',' + amounts + '))', '=ARRAYFORMULA(SUMPRODUCT(' + cust + '))', '=IFERROR(B' + rc + '/C' + rc + ',0)']);
+  rows.push(['直銷站叫貨（電話 ' + INTERNAL_PHONE + '）', '=ARRAYFORMULA(SUMPRODUCT(' + intl + ',' + amounts + '))', '=ARRAYFORMULA(SUMPRODUCT(' + intl + '))', '=IFERROR(B' + ri + '/C' + ri + ',0)']);
+  rows.push(['合計', '=B' + rc + '+B' + ri, '=C' + rc + '+C' + ri, '=IFERROR(B' + rt + '/C' + rt + ',0)']);
+  return { values: rows, itemRows: [4, last], totalRow: last + 1, summaryHeaderRow: h, summaryRows: [rc, rt] };
+}
+
+/* ---------- 行事曆 ---------- */
+
+function tripEvents(receipt) {
+  var n = receipt.trips.length;
+  return receipt.trips.map(function (tr) {
+    var title = '斗南直銷站 團購取貨（預計）' + (n > 1 ? '第 ' + tr.no + ' 趟' : '');
+    var lines = ['訂單編號：' + receipt.orderId, '這一趟取貨品項：']
+      .concat(tr.items.map(function (i) { return '・' + i.name + ' ×' + i.qty; }))
+      .concat([
+        tr.limitText,
+        BAG_REMINDER,
+        '',
+        '※ 日期是預計的。實際到貨以團購群組公告為準，出門前先看公告或打 ' + STORE.phone + ' 確認。',
+        '',
+        STORE.name,
+        STORE.address,
+        STORE.hours,
+        '電話 ' + STORE.phone,
+        'LINE ID ' + STORE.lineId
+      ]);
+    return {
+      no: tr.no,
+      title: title,
+      description: lines.join('\n'),
+      location: STORE.name + ' ' + STORE.address,
+      date: tr.date,
+      start: tr.hours.start,
+      end: tr.hours.end
+    };
+  });
+}
+
+function icsEscape_(s) {
+  return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}
+function utf8Len_(cp) { return cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4; }
+/** iCalendar 一行最多 75 bytes，超過要折行（續行開頭一個空白） */
+function icsFold_(line) {
+  var out = [], cur = '', bytes = 0, limit = 75;
+  for (var i = 0; i < line.length; i++) {
+    var code = line.codePointAt(i);
+    var ch = String.fromCodePoint(code);
+    if (code > 0xFFFF) i++;
+    var b = utf8Len_(code);
+    if (bytes + b > limit) {
+      out.push(cur);
+      cur = '';
+      bytes = 0;
+      limit = 74;
+    }
+    cur += ch;
+    bytes += b;
+  }
+  out.push(cur);
+  return out.join('\r\n ');
+}
+
+/** 多個取貨事件放同一個 .ics；提醒：前一晚 19:00（開始前 14 小時）、當天 08:30（開始前 30 分） */
+function buildIcs(orderId, events, nowMs) {
+  var L = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Dounan Farmers Market//Group Buy//ZH-TW',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-TIMEZONE:Asia/Taipei'
+  ];
+  events.forEach(function (ev) {
+    L.push(
+      'BEGIN:VEVENT',
+      'UID:' + orderId + '-' + ev.no + '@dounan-groupbuy',
+      'DTSTAMP:' + utcStamp(nowMs),
+      'DTSTART:' + utcStamp(tpeToUtcMs(ev.date, ev.start)),
+      'DTEND:' + utcStamp(tpeToUtcMs(ev.date, ev.end)),
+      'SUMMARY:' + icsEscape_(ev.title),
+      'LOCATION:' + icsEscape_(ev.location),
+      'DESCRIPTION:' + icsEscape_(ev.description),
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEscape_('明天可以到直銷站取貨（預計），記得帶環保購物袋，出門前先看群組公告'),
+      'TRIGGER:-PT14H',
+      'END:VALARM',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEscape_('今天可以到直銷站取貨（預計），記得帶環保購物袋'),
+      'TRIGGER:-PT30M',
+      'END:VALARM',
+      'END:VEVENT'
+    );
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold_).join('\r\n') + '\r\n';
+}
+
+/** .ics 網址只帶結構化資料，伺服器照固定範本組內容 */
+function icsPayload(receipt) {
+  return {
+    v: 1,
+    o: receipt.orderId,
+    t: receipt.trips.map(function (tr) {
+      return { d: tr.date, x: tr.deadline, i: tr.items.map(function (i) { return [i.name, i.qty]; }) };
+    })
+  };
+}
+
+/** 驗證網址帶來的資料，還原成 tripEvents 需要的形狀；不合格回傳 null */
+function receiptFromIcsPayload(p) {
+  if (!p || p.v !== 1 || !/^\d{4}[A-Z]?-\d{3}$/.test(String(p.o)) || !Array.isArray(p.t)) return null;
+  if (p.t.length < 1 || p.t.length > 8) return null;
+  var count = 0;
+  var trips = [];
+  for (var k = 0; k < p.t.length; k++) {
+    var t = p.t[k];
+    if (!t || !isValidYmd(t.d) || !isValidYmd(t.x) || !Array.isArray(t.i) || !t.i.length) return null;
+    var items = [];
+    for (var j = 0; j < t.i.length; j++) {
+      var it = t.i[j];
+      if (!Array.isArray(it) || typeof it[0] !== 'string' || it[0].length > 40) return null;
+      var q = Number(it[1]);
+      if (!(q >= 1 && q <= 99 && Math.floor(q) === q)) return null;
+      items.push({ name: it[0].replace(/[\r\n]/g, ' '), qty: q });
+      if (++count > 40) return null;
+    }
+    trips.push({ date: t.d, deadline: t.x, items: items });
+  }
+  return { orderId: String(p.o), trips: tripsForDisplay_(trips) };
+}
+
+function googleCalendarUrl(ev) {
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' + encodeURIComponent(ev.title) +
+    '&dates=' + utcStamp(tpeToUtcMs(ev.date, ev.start)) + '/' + utcStamp(tpeToUtcMs(ev.date, ev.end)) +
+    '&details=' + encodeURIComponent(ev.description) +
+    '&location=' + encodeURIComponent(ev.location) +
+    '&ctz=Asia%2FTaipei';
+}
+
+/** Android：打開手機內建日曆的新增事件畫面；沒有日曆 App 時改開 Google 日曆網頁 */
+function androidIntentUrl(ev, fallbackUrl) {
+  return 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;' +
+    'S.title=' + encodeURIComponent(ev.title) + ';' +
+    'S.description=' + encodeURIComponent(ev.description) + ';' +
+    'S.eventLocation=' + encodeURIComponent(ev.location) + ';' +
+    'l.beginTime=' + tpeToUtcMs(ev.date, ev.start) + ';' +
+    'l.endTime=' + tpeToUtcMs(ev.date, ev.end) + ';' +
+    (fallbackUrl ? 'S.browser_fallback_url=' + encodeURIComponent(fallbackUrl) + ';' : '') +
+    'end';
+}
+
+/** 收據頁要的行事曆按鈕資料；icsUrl 由呼叫端（伺服器或預覽）補上 */
+function calendarButtons(receipt) {
+  return tripEvents(receipt).map(function (ev) {
+    var g = googleCalendarUrl(ev);
+    return {
+      no: ev.no,
+      label: receipt.trips.length > 1 ? '加入第 ' + ev.no + ' 趟取貨（' + mdLabel(ev.date) + '）' : '加入取貨日（' + mdLabel(ev.date) + '）',
+      android: androidIntentUrl(ev, g),
+      google: g
+    };
+  });
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = this;
+}
+</script>
+<script>
+(function () {
+  'use strict';
+  var main = document.getElementById('main');
+  var S = {
+    view: 'list', me: null, periods: [], customerUrl: '', showAllClosed: false,
+    cur: null, orig: null, origKeys: {}, origQs: {},
+    hasOrders: false, orderCount: 0, sheetUrl: '', customerLink: '',
+    dirty: false, imgCache: {}
+  };
+  var STATUS = {
+    draft: ['草稿', 'gray'], scheduled: ['已排程', 'blue'], open: ['開團中', 'green'],
+    paused: ['已下架', 'orange'], closed: ['已結單', 'dark']
+  };
+
+  /* ---------- 共用 ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function badge(st) { var s = STATUS[st] || [st, 'gray']; return '<span class="badge b-' + s[1] + '">' + s[0] + '</span>'; }
+  function fmt(iso) { var t = Date.parse(iso); return isNaN(t) ? '未設定' : tpeLabel(t); }
+  function isoToLocal(iso) { var t = Date.parse(iso); if (isNaN(t)) return ''; var p = tpeParts(t); return p.ymd + 'T' + p.hhmm; }
+  function localToIso(v) { return v ? v + ':00+08:00' : ''; }
+  function dispStatus(d) {
+    var now = Date.now();
+    if (d.status === 'draft') return 'draft';
+    if (d.status === 'paused') return Date.parse(d.closeAt) <= now ? 'closed' : 'paused';
+    if (now < Date.parse(d.openAt)) return 'scheduled';
+    if (now >= Date.parse(d.closeAt)) return 'closed';
+    return 'open';
+  }
+  function busy(text) {
+    if (text) { $('busyText').textContent = text; $('busy').classList.add('on'); } else $('busy').classList.remove('on');
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+  /* 複製連結：瀏覽器不讓複製時，改跳出可以長按／Ctrl+C 的框 */
+  function copyText(text, what) {
+    function manual() {
+      dialog('<h3>複製' + esc(what || '連結') + '</h3><p class="hint">按 Ctrl+C（手機長按）複製：</p><input type="text" id="copyBox" readonly value="' + esc(text) + '">' +
+        '<div class="acts"><button class="btn primary" data-act="closeDlg">好了</button></div>', function () {
+        var i = $('copyBox'); i.focus(); i.select();
+      });
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('已複製' + (what || '連結')); }, manual);
+        return;
+      }
+    } catch (e) { /* 改用手動 */ }
+    manual();
+  }
+  /*
+   * 兩種跑法：
+   *   GitHub 上的靜態頁（正式）：BOOT 是 null，ADMIN_CONFIG 給 { api: 團購網頁 /exec, login: 團購後台 /exec, env }；
+   *     登入＝帶去「團購後台」用 Google 帳號確認，拿 3 天有效的憑證（放在 localStorage），動作直接 POST 到 /exec
+   *   備用（直接開「團購後台」/exec）：google.script.run.adminCall 轉送
+   */
+  var CFG = typeof ADMIN_CONFIG === 'object' && ADMIN_CONFIG ? ADMIN_CONFIG : null;
+  var GAS = !CFG;
+  var TOKEN_KEY = 'dounan_groupbuy_admin_' + ((CFG && CFG.env) || 'gas');
+  var TOKEN = '';
+  function tokenInfo(t) {
+    try {
+      var b = String(t || '').split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      var p = JSON.parse(decodeURIComponent(escape(atob(b))));
+      return p && p.e && p.x ? p : null;
+    } catch (e) { return null; }
+  }
+  function loginHref() {
+    return CFG.login + '?login=1&back=' + encodeURIComponent(location.origin + location.pathname);
+  }
+  function renderLogin(msg) {
+    busy(false);
+    closeDialog();
+    $('me').textContent = '';
+    $('logout').hidden = true;
+    main.innerHTML = '<div class="card" style="max-width:520px;margin:40px auto"><h3>登入團購後台</h3>' +
+      (msg ? '<p style="color:var(--warn)">' + esc(msg) + '</p>' : '') +
+      '<p>用你自己的 Google 帳號登入。帳號要先由直銷站帳號加進「人員」名單。</p>' +
+      '<a class="btn primary" style="width:100%;min-height:48px;font-size:17px" href="' + esc(loginHref()) + '">用 Google 帳號登入</a>' +
+      '<p class="hint">會先跳到 Google 的頁面確認帳號，再自動回到這裡。登入 3 天內有效。</p></div>';
+  }
+  function logout() {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* 無痕模式 */ }
+    TOKEN = '';
+    renderLogin('已登出。');
+  }
+  function api(action, args, busyText) {
+    return new Promise(function (resolve, reject) {
+      if (busyText) busy(busyText);
+      function done(res) {
+        busy(false);
+        if (res && res.ok) { resolve(res); return; }
+        var err = new Error((res && res.error) || '發生錯誤');
+        if (res && res.code === 'auth' && !GAS) {
+          err.auth = true;
+          try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* 無痕模式 */ }
+          renderLogin('登入已過期，請重新登入。');
+        }
+        reject(err);
+      }
+      function fail(err) {
+        busy(false);
+        reject(new Error((err && err.message && GAS ? err.message : '') || '連線失敗，請再試一次'));
+      }
+      if (GAS) {
+        google.script.run.withSuccessHandler(done).withFailureHandler(fail).adminCall(action, args || {});
+        return;
+      }
+      fetch(CFG.api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ type: 'admin', token: TOKEN, action: action, args: args || {} })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(done, fail);
+    });
+  }
+
+  /* ---------- 對話框 ---------- */
+  function dialog(html, onReady) {
+    var m = $('modal');
+    m.innerHTML = '<div class="dialog">' + html + '</div>';
+    m.classList.add('on');
+    if (onReady) onReady(m);
+  }
+  function closeDialog() { $('modal').classList.remove('on'); $('modal').innerHTML = ''; }
+  function showErr(e) {
+    if (e && e.auth) return; // 已經換成登入畫面
+    var msg = (e && e.message) || String(e);
+    dialog('<h3>沒有完成</h3><pre>' + esc(msg) + '</pre><div class="acts"><button class="btn primary" data-act="closeDlg">知道了</button></div>');
+  }
+  function showList(title, list, cls) {
+    dialog('<h3>' + esc(title) + '</h3><ul class="checkbox-list ' + (cls || '') + '">' +
+      list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><div class="acts"><button class="btn primary" data-act="closeDlg">知道了</button></div>');
+  }
+  function confirmBox(title, body, okText) {
+    return new Promise(function (resolve) {
+      dialog('<h3>' + esc(title) + '</h3><pre>' + esc(body) + '</pre><div class="acts">' +
+        '<button class="btn" id="dlgNo">取消</button><button class="btn primary" id="dlgYes">' + esc(okText || '確定') + '</button></div>', function () {
+        $('dlgNo').onclick = function () { closeDialog(); resolve(false); };
+        $('dlgYes').onclick = function () { closeDialog(); resolve(true); };
+      });
+    });
+  }
+
+  /* ---------- 導覽 ---------- */
+  function go(view) {
+    if (S.view === 'edit' && view !== 'edit' && S.dirty && !window.confirm('這一團還有修改沒儲存，確定要離開嗎？')) return;
+    S.view = view;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-nav') === view || (view === 'edit' && b.getAttribute('data-nav') === 'list'));
+    });
+    window.scrollTo(0, 0);
+    if (view === 'list') loadList();
+    if (view === 'staff') renderStaff();
+    if (view === 'log') loadLog();
+  }
+
+  /* ---------- 團購列表（同時可以開很多團） ---------- */
+  function loadList() {
+    return api('listPeriods', {}, '讀取團購…').then(function (r) {
+      S.periods = r.periods;
+      S.customerUrl = r.customerUrl || S.customerUrl;
+      renderList();
+    }).catch(showErr);
+  }
+  function periodRow(p) {
+    var live = p.status === 'open' || p.status === 'scheduled' || p.status === 'paused';
+    return '<div class="card prow"><div class="pmain">' +
+      '<div class="pid">' + esc(p.periodId) + badge(p.status) + '</div>' +
+      '<div class="ptitle">' + esc(p.title || '（還沒有標題）') + '</div>' +
+      '<div class="pmeta">開團 ' + fmt(p.openAt) + '　結單 ' + fmt(p.closeAt) + '　訂單 ' + p.orderCount + ' 筆' +
+      (p.updatedBy ? '　最後修改：' + esc(p.updatedBy) : '') + '</div>' +
+      (live && p.customerLink ? '<div class="plink">客人連結：' + esc(p.customerLink) + '</div>' : '') + '</div>' +
+      '<div class="pact"><button class="btn primary" data-act="edit" data-id="' + esc(p.periodId) + '">編輯</button>' +
+      (live && p.customerLink ? '<button class="btn" data-act="copyLink" data-url="' + esc(p.customerLink) + '">複製這團連結</button>' : '') +
+      '<button class="btn" data-act="copy" data-id="' + esc(p.periodId) + '">複製成新的一團</button>' +
+      (p.sheetUrl ? '<a class="btn" href="' + esc(p.sheetUrl) + '" target="_blank" rel="noopener">訂單試算表</a>' : '') +
+      '</div></div>';
+  }
+  function renderList() {
+    var h = '<div class="bar"><h2>團購</h2><span class="hint">同時可以開很多團，每團有自己的客人連結</span><span class="spacer"></span>' +
+      '<button class="btn primary" data-act="new">＋ 新增一團</button></div>';
+    if (S.customerUrl) {
+      h += '<div class="entry"><b>客人總入口</b><span class="hint">打開會列出所有開團中的團購（只開一團時直接進那一團）</span>' +
+        '<input type="text" readonly value="' + esc(S.customerUrl) + '"><button class="btn" data-act="copyLink" data-url="' + esc(S.customerUrl) + '">複製</button></div>';
+    }
+    if (!S.periods.length) {
+      main.innerHTML = h + '<div class="card empty">還沒有任何團購。按右上角「新增一團」開始。</div>';
+      return;
+    }
+    var groups = [
+      ['open', '開團中', function (a, b) { return Date.parse(a.closeAt) - Date.parse(b.closeAt); }],
+      ['scheduled', '已排程（時間到自動開團）', function (a, b) { return Date.parse(a.openAt) - Date.parse(b.openAt); }],
+      ['draft', '草稿', null],
+      ['paused', '已下架', null],
+      ['closed', '已結單', function (a, b) { return Date.parse(b.closeAt) - Date.parse(a.closeAt); }]
+    ];
+    groups.forEach(function (g) {
+      var list = S.periods.filter(function (p) { return p.status === g[0]; });
+      if (!list.length) return;
+      if (g[2]) list.sort(g[2]);
+      var shown = list;
+      if (g[0] === 'closed' && !S.showAllClosed) shown = list.slice(0, 10);
+      h += '<div class="sec">' + esc(g[1]) + '<span class="n">（' + list.length + '）</span></div>';
+      h += shown.map(periodRow).join('');
+      if (shown.length < list.length) h += '<button class="btn" data-act="allClosed">顯示全部已結單（還有 ' + (list.length - shown.length) + ' 團）</button>';
+    });
+    main.innerHTML = h;
+  }
+
+  /* 新增／複製：選開團時間，結單自動帶當週週日 12:00 */
+  function sundayNoon(localOpen) {
+    if (!localOpen) return '';
+    var ymd = localOpen.slice(0, 10);
+    var wd = weekdayOf(ymd);
+    var add = (7 - wd) % 7;
+    if (add === 0 && localOpen.slice(11) >= '12:00') add = 7;
+    return addDays(ymd, add) + 'T12:00';
+  }
+  function newPeriodDialog(copyFrom) {
+    var opts = '<option value="">不複製，從空白開始</option>' + S.periods.map(function (p) {
+      return '<option value="' + esc(p.periodId) + '"' + (p.periodId === copyFrom ? ' selected' : '') + '>' + esc(p.periodId) + '：' + esc(p.title || '') + '</option>';
+    }).join('');
+    var used = S.periods.map(function (p) { return p.periodId; });
+    function titleFor(copyId, open) {
+      var src = S.periods.filter(function (p) { return p.periodId === copyId; })[0];
+      if (src && src.title) return src.title;
+      if (!open) return '';
+      return (+open.slice(5, 7)) + '月' + (+open.slice(8, 10)) + '日 團購好物開團啦';
+    }
+    dialog('<h3>新增一團</h3>' +
+      '<label class="f">開團時間</label><input type="datetime-local" id="npOpen">' +
+      '<label class="f">結單時間（預設開團當週週日中午 12:00）</label><input type="datetime-local" id="npClose">' +
+      '<label class="f">團購編號（自動帶開團日期；同一天第二團起加 B、C…）</label><input type="text" id="npId" maxlength="5" autocapitalize="characters">' +
+      '<label class="f">從哪一團複製品項和題目</label><select id="npCopy">' + opts + '</select>' +
+      '<label class="f">標題（客人列表上看到的團名，同時開好幾團時要能分辨）</label><input type="text" id="npTitle">' +
+      '<div class="hint">複製會帶過來品項、說明、圖片和自訂題目；日期相關的文字記得改。</div>' +
+      '<div class="acts"><button class="btn" data-act="closeDlg">取消</button><button class="btn primary" id="npOk">建立</button></div>', function () {
+      var titleTouched = false;
+      $('npTitle').value = titleFor(copyFrom, '');
+      $('npTitle').addEventListener('input', function () { titleTouched = true; });
+      $('npOpen').addEventListener('change', function () {
+        var v = $('npOpen').value;
+        $('npClose').value = sundayNoon(v);
+        if (v) $('npId').value = nextPeriodId(v.slice(5, 7) + v.slice(8, 10), used);
+        if (!titleTouched) $('npTitle').value = titleFor($('npCopy').value, v);
+      });
+      $('npCopy').addEventListener('change', function () {
+        if (!titleTouched) $('npTitle').value = titleFor($('npCopy').value, $('npOpen').value);
+      });
+      $('npOk').onclick = function () {
+        var open = $('npOpen').value, close = $('npClose').value, id = $('npId').value.trim().toUpperCase();
+        var title = $('npTitle').value.trim();
+        if (!open || !close) { toast('請填開團和結單時間'); return; }
+        if (!isPeriodId(id)) { toast('團購編號是 4 位數字，同一天第二團起加一個英文字母（例如 1204B）'); return; }
+        if (used.indexOf(id) >= 0) { toast('團購編號 ' + id + ' 已經用過了，可以改用 ' + (nextPeriodId(id.slice(0, 4), used) || '別的日期')); return; }
+        if (!title) { toast('請填標題'); return; }
+        var base = { periodId: id, openAt: localToIso(open), closeAt: localToIso(close), title: title };
+        var args = $('npCopy').value ? { copyFrom: $('npCopy').value, data: base } :
+          { data: Object.assign(base, { description: '', items: [], questions: [] }) };
+        closeDialog();
+        api('createPeriod', args, '建立中…').then(function (r) {
+          toast('已建立團購 ' + r.data.periodId);
+          openEditor(r.data.periodId);
+        }).catch(showErr);
+      };
+    });
+  }
+
+  /* ---------- 編輯一團 ---------- */
+  function openEditor(periodId) {
+    return api('getPeriod', { periodId: periodId }, '讀取團購 ' + periodId + '…').then(function (r) {
+      S.customerLink = r.customerLink || '';
+      S.view = 'edit';
+      S.cur = r.data;
+      delete S.cur.__fileId;
+      S.orig = clone(r.data);
+      S.origKeys = {};
+      flattenLines(S.orig).forEach(function (l) { S.origKeys[l.key] = true; });
+      S.origQs = {};
+      (S.orig.questions || []).forEach(function (q) { S.origQs[q.id] = true; });
+      S.hasOrders = r.hasOrders;
+      S.orderCount = r.orderCount;
+      S.sheetUrl = r.sheetUrl;
+      S.dirty = false;
+      window.scrollTo(0, 0);
+      renderEditor();
+    }).catch(showErr);
+  }
+  /* 已有訂單時，存進去的品項與題目伺服器就會鎖住，畫面跟著同步 */
+  function resetOrig() {
+    S.orig = clone(S.cur);
+    S.origKeys = {};
+    flattenLines(S.orig).forEach(function (l) { S.origKeys[l.key] = true; });
+    S.origQs = {};
+    (S.orig.questions || []).forEach(function (q) { S.origQs[q.id] = true; });
+  }
+  function lockedKey(k) { return S.hasOrders && k && S.origKeys[k]; }
+  function lockedItem(it) {
+    if (!S.hasOrders) return false;
+    if (lockedKey(it.id)) return true;
+    return (it.options || []).some(function (op) { return lockedKey(op.id); });
+  }
+  function lockedQ(q) { return S.hasOrders && q.id && S.origQs[q.id]; }
+
+  function get(obj, path) {
+    return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, obj);
+  }
+  function set(obj, path, val) {
+    var ks = path.split('.');
+    var o = obj;
+    for (var i = 0; i < ks.length - 1; i++) {
+      if (o[ks[i]] == null) o[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {};
+      o = o[ks[i]];
+    }
+    o[ks[ks.length - 1]] = val;
+  }
+  function markDirty() {
+    S.dirty = true;
+    var d = $('dirtyMark');
+    if (d) d.classList.add('on');
+  }
+
+  function imgSrc(img) {
+    if (!img) return '';
+    if (img.url) return img.url;
+    if (img.fileId) return S.imgCache[img.fileId] || ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(img.fileId) + '&sz=w400');
+    return '';
+  }
+  function imgField(path, hint, wide) {
+    var img = get(S.cur, path);
+    var src = imgSrc(img);
+    return '<div class="imgbox' + (wide ? ' wide' : '') + '">' +
+      (src ? '<img src="' + esc(src) + '" alt="">' : '<div class="noimg">還沒有圖片</div>') +
+      '<label class="btn small">' + (src ? '換一張' : '上傳圖片') + '<input type="file" accept="image/*" data-img="' + esc(path) + '" hidden></label> ' +
+      (src ? '<button type="button" class="btn small danger" data-act="clearImg" data-path="' + esc(path) + '">移除</button>' : '') +
+      (hint ? '<div class="hint">' + esc(hint) + '</div>' : '') + '</div>';
+  }
+  function field(label, path, opt) {
+    opt = opt || {};
+    var v = get(S.cur, path);
+    var attrs = ' data-path="' + esc(path) + '"' + (opt.type ? ' data-type="' + opt.type + '"' : '') +
+      (opt.disabled ? ' disabled' : '') + (opt.rerender ? ' data-rerender' : '');
+    var input;
+    if (opt.textarea) {
+      input = '<textarea rows="' + (opt.rows || 4) + '"' + attrs + '>' + esc(opt.type === 'lines' ? (v || []).join('\n') : (v == null ? '' : v)) + '</textarea>';
+    } else if (opt.type === 'dt') {
+      input = '<input type="datetime-local" value="' + esc(isoToLocal(v)) + '"' + attrs + '>';
+    } else if (opt.type === 'num') {
+      input = '<input type="number" min="' + (opt.min == null ? 0 : opt.min) + '" step="1" value="' + esc(v == null ? '' : v) + '"' + attrs + '>';
+    } else {
+      input = '<input type="' + (opt.input || 'text') + '" value="' + esc(v == null ? '' : v) + '"' + attrs +
+        (opt.placeholder ? ' placeholder="' + esc(opt.placeholder) + '"' : '') + '>';
+    }
+    return '<div><label class="f">' + esc(label) + '</label>' + input + (opt.hint ? '<div class="' + (opt.lock ? 'lockhint' : 'hint') + '">' + esc(opt.hint) + '</div>' : '') + '</div>';
+  }
+  function check(label, path, cls) {
+    return '<label class="chk ' + (cls || '') + '"><input type="checkbox" data-path="' + esc(path) + '" data-type="bool" data-rerender' +
+      (get(S.cur, path) ? ' checked' : '') + '>' + esc(label) + '</label>';
+  }
+
+  function renderEditor() {
+    var d = S.cur;
+    var st = dispStatus(d);
+    var pubBtn;
+    if (d.status === 'published' && (st === 'open' || st === 'scheduled')) pubBtn = '<button class="btn warn" data-act="unpublish">下架</button>';
+    else if (st === 'closed') pubBtn = '';
+    else pubBtn = '<button class="btn primary" data-act="publish">' + (d.status === 'paused' ? '重新上架' : '上架') + '</button>';
+    var h = '<div class="bar sticky"><button class="btn" data-act="back">← 團購列表</button>' +
+      '<h2>團購 ' + esc(d.periodId) + badge(st) + '</h2><span class="hint">第 ' + d.version + ' 版' + (d.updatedBy ? '・' + esc(d.updatedBy) : '') + '</span>' +
+      '<span class="spacer"></span><span class="dirty' + (S.dirty ? ' on' : '') + '" id="dirtyMark">● 尚未儲存</span>' +
+      '<button class="btn" data-act="save">儲存</button><button class="btn" data-act="check">檢查</button>' +
+      '<button class="btn" data-act="preview">預覽</button>' + pubBtn + '</div>';
+    if (S.hasOrders) {
+      h += '<div class="notice">已經有 <b>' + S.orderCount + '</b> 筆訂單：價格和刪除已經鎖住。不賣了請勾「停售」；要改價請停售後另外新增一個品項。' +
+        (S.sheetUrl ? ' <a href="' + esc(S.sheetUrl) + '" target="_blank" rel="noopener">看訂單試算表</a>' : '') + '</div>';
+    } else if (S.sheetUrl) {
+      h += '<div class="notice">已上架、還沒有訂單。<a href="' + esc(S.sheetUrl) + '" target="_blank" rel="noopener">訂單試算表</a></div>';
+    }
+    if (d.status !== 'draft' && S.customerLink) {
+      h += '<div class="entry"><b>這一團的客人連結</b><span class="hint">貼到 LINE 公告，客人點了直接進這一團</span>' +
+        '<input type="text" readonly value="' + esc(S.customerLink) + '"><button class="btn" data-act="copyLink" data-url="' + esc(S.customerLink) + '">複製</button></div>';
+    }
+
+    h += '<div class="card"><h3>基本資料</h3>' +
+      field('標題（客人頁最上面的大字）', 'title') +
+      field('引言（開團說明、結單、取貨方式等）', 'description', { textarea: true, rows: 12 }) +
+      '<div class="row2">' + field('開團時間', 'openAt', { type: 'dt' }) +
+      field('結單時間', 'closeAt', { type: 'dt', hint: '固定是開團當週週日中午 12:00' }) + '</div>' +
+      '<button class="btn small" data-act="autoClose">依開團時間帶入當週週日 12:00</button>' +
+      field('團購 LINE 群組連結（結單頁的按鈕會用到）', 'lineGroupUrl', { input: 'url', placeholder: 'https://line.me/…' }) +
+      '</div>';
+
+    h += '<div class="card"><h3>圖片</h3><div class="row2">' +
+      '<div><label class="f">頁首圖（建議 1600×400）</label>' + imgField('headerImage', '', true) + '</div>' +
+      '<div><label class="f">總覽圖</label>' + imgField('overview', '') +
+      field('總覽圖標題', 'overview.title', { placeholder: '👀 商品搶先看｜八品總覽' }) + '</div>' +
+      '</div></div>';
+
+    var items = d.items || [];
+    h += '<div class="bar"><h2>品項（' + items.length + '）</h2></div>';
+    h += items.map(itemCard).join('');
+    h += '<button class="btn" data-act="addItem">＋ 新增品項</button>';
+
+    var qs = d.questions || [];
+    h += '<div class="bar" style="margin-top:24px"><h2>自訂題目（' + qs.length + '）</h2><span class="hint">放在「員編/備註」之後、「取貨規定」之前</span></div>';
+    h += qs.map(questionEditCard).join('');
+    h += '<button class="btn" data-act="addQ">＋ 新增題目</button>';
+
+    h += '<div class="card" style="margin-top:24px"><h3>檢查</h3><div id="checkBox"></div></div>';
+    main.innerHTML = h;
+    renderCheck();
+  }
+
+  function itemCard(it, i) {
+    var p = 'items.' + i;
+    var lockI = lockedItem(it);
+    var hasOpts = it.options && it.options.length;
+    var priceLocked = !hasOpts && lockedKey(it.id);
+    var h = '<div class="card' + (it.soldOut ? ' soldout' : '') + '"><div class="item-head"><b>品項 ' + (i + 1) + '</b>' +
+      check('停售（客人看不到）', p + '.soldOut') + '<span class="spacer"></span>' +
+      '<button class="btn small" data-act="moveItem" data-i="' + i + '" data-d="-1"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button class="btn small" data-act="moveItem" data-i="' + i + '" data-d="1"' + (i === (S.cur.items.length - 1) ? ' disabled' : '') + '>↓</button>' +
+      (lockI ? '' : '<button class="btn small danger" data-act="delItem" data-i="' + i + '">刪除</button>') +
+      '</div><div class="grid2"><div>' + imgField(p + '.image', '建議 4:5 直式成品圖') + '</div><div>' +
+      field('標題（含規格與價格，例：🍈 寶山葡萄蜜柚｜950g｜$110/袋）', p + '.title') +
+      field('說明', p + '.description', { textarea: true, rows: 6 }) +
+      '<div class="row">' +
+      (hasOpts ? '' : field('價格（元）', p + '.price', { type: 'num', min: 1, disabled: priceLocked, hint: priceLocked ? '已有訂單，不能改價' : '', lock: true })) +
+      field('廠商出貨日', p + '.shipDate', { input: 'date' }) +
+      field('出貨後幾天到店', p + '.arrivalDays', { type: 'num', hint: '空白＝1 天' }) +
+      field('每人最多幾份', p + '.max', { type: 'num', min: 1, hint: '空白＝20' }) +
+      '</div>';
+    h += '<div class="opts"><div class="item-head"><b style="font-size:14px">口味／規格</b><span class="hint">有多種口味時，每種各一個數量欄，價格寫在口味上</span></div>';
+    if (hasOpts) {
+      h += it.options.map(function (op, j) {
+        var lockO = lockedKey(op.id);
+        var q = p + '.options.' + j;
+        return '<div class="opt' + (op.soldOut ? ' soldout' : '') + '">' +
+          '<input type="text" placeholder="口味名稱（例：菱角豬腳湯｜500g｜$139/包）" value="' + esc(op.title || '') + '" data-path="' + q + '.title">' +
+          '<input type="number" min="1" step="1" placeholder="價格" value="' + esc(op.price == null ? '' : op.price) + '" data-path="' + q + '.price" data-type="num"' + (lockO ? ' disabled title="已有訂單，不能改價"' : '') + '>' +
+          check('停售', q + '.soldOut') +
+          (lockO ? '<span class="lockhint">已有訂單</span>' : '<button class="btn small danger" data-act="delOpt" data-i="' + i + '" data-j="' + j + '">刪除</button>') +
+          '</div>';
+      }).join('');
+      h += '<button class="btn small" data-act="addOpt" data-i="' + i + '">＋ 新增口味</button>';
+    } else if (lockedKey(it.id)) {
+      h += '<div class="lockhint">這個品項已經有訂單，不能改成多口味；要加口味請另外新增一個品項。</div>';
+    } else {
+      h += '<button class="btn small" data-act="addOpt" data-i="' + i + '">＋ 改成多口味</button>';
+    }
+    h += '</div></div></div></div>';
+    return h;
+  }
+
+  function questionEditCard(q, k) {
+    var p = 'questions.' + k;
+    var lock = lockedQ(q);
+    var typeOpts = Object.keys(QUESTION_TYPES).map(function (t) {
+      return '<option value="' + t + '"' + (q.type === t ? ' selected' : '') + '>' + QUESTION_TYPES[t] + '</option>';
+    }).join('');
+    return '<div class="card' + (q.disabled ? ' soldout' : '') + '"><div class="item-head"><b>題目 ' + (k + 1) + '</b>' +
+      check('必填', p + '.required') + check('停用（客人看不到）', p + '.disabled') + '<span class="spacer"></span>' +
+      '<button class="btn small" data-act="moveQ" data-k="' + k + '" data-d="-1"' + (k === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button class="btn small" data-act="moveQ" data-k="' + k + '" data-d="1"' + (k === S.cur.questions.length - 1 ? ' disabled' : '') + '>↓</button>' +
+      (lock ? '' : '<button class="btn small danger" data-act="delQ" data-k="' + k + '">刪除</button>') + '</div>' +
+      '<div class="row2"><div><label class="f">題型</label><select data-path="' + p + '.type" data-rerender' + (lock ? ' disabled' : '') + '>' + typeOpts + '</select>' +
+      (lock ? '<div class="lockhint">已有人回答，不能改題型、不能刪除</div>' : '') + '</div>' +
+      field('題目', p + '.title') + '</div>' +
+      field('說明（選填，小字顯示在題目下面）', p + '.help') +
+      (isChoiceType(q.type) ? field('選項（每行一個）', p + '.choices', { textarea: true, rows: 4, type: 'lines', hint: lock ? '已有人回答：選項只能新增，不能刪除' : '', lock: lock }) : '') +
+      '</div>';
+  }
+
+  /* 即時檢查：本機先跑一次規則；伺服器的「檢查」另外會看圖片權限與時間重疊 */
+  var checkTimer = null;
+  function scheduleCheck() { clearTimeout(checkTimer); checkTimer = setTimeout(renderCheck, 400); }
+  function renderCheck() {
+    var box = $('checkBox');
+    if (!box) return;
+    var c = checkPeriodData(S.cur);
+    var errs = c.errors.slice();
+    if (S.hasOrders) errs = errs.concat(lockViolations(S.orig, S.cur));
+    var h = '';
+    if (errs.length) h += '<b style="color:var(--err)">要修正（' + errs.length + '）</b><ul class="checkbox-list errs">' + errs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    if (c.warnings.length) h += '<b style="color:var(--warn)">提醒（' + c.warnings.length + '）</b><ul class="checkbox-list warns">' + c.warnings.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    if (!h) h = '<span class="okmsg">✓ 沒發現問題</span>';
+    box.innerHTML = h;
+  }
+
+  /* ---------- 欄位輸入 ---------- */
+  function onField(e) {
+    var el = e.target;
+    if (el.getAttribute('data-img') && e.type === 'change') { uploadFor(el); return; }
+    var path = el.getAttribute('data-path');
+    if (!path || S.view !== 'edit') return;
+    var t = el.getAttribute('data-type');
+    if ((t === 'bool' || el.tagName === 'SELECT') && e.type === 'input') return;
+    var v;
+    if (t === 'bool') v = el.checked;
+    else if (t === 'num') v = el.value === '' ? null : Number(el.value);
+    else if (t === 'dt') v = localToIso(el.value);
+    else if (t === 'lines') v = el.value.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+    else v = el.value;
+    set(S.cur, path, v);
+    markDirty();
+    if (el.hasAttribute('data-rerender') && e.type === 'change') renderEditor(); else scheduleCheck();
+  }
+
+  function resizeImage(file, maxW) {
+    return new Promise(function (resolve, reject) {
+      var rd = new FileReader();
+      rd.onerror = function () { reject(new Error('讀不到這個檔案')); };
+      rd.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('這個檔案不是圖片，或格式不支援')); };
+        img.onload = function () {
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var s = w > maxW ? maxW / w : 1;
+          var cv = document.createElement('canvas');
+          cv.width = Math.round(w * s);
+          cv.height = Math.round(h * s);
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          var url = cv.toDataURL('image/jpeg', 0.86);
+          resolve({ dataUrl: url, base64: url.split(',')[1], w: cv.width, h: cv.height });
+        };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    });
+  }
+  function uploadFor(input) {
+    var path = input.getAttribute('data-img');
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var maxW = path === 'headerImage' ? 1600 : 1200;
+    var name = S.cur.periodId + '_' + path.replace(/\./g, '-') + '_' + Date.now() + '.jpg';
+    busy('上傳圖片…');
+    resizeImage(file, maxW).then(function (r) {
+      return api('uploadImage', { periodId: S.cur.periodId, name: name, mimeType: 'image/jpeg', base64: r.base64 }, '上傳圖片…').then(function (res) {
+        S.imgCache[res.fileId] = res.url || r.dataUrl;
+        var cur = get(S.cur, path) || {};
+        var title = cur.title;
+        if (/^items\.\d+\.image$/.test(path)) title = shortName(get(S.cur, path.replace(/\.image$/, '.title')) || '') + '｜商品圖';
+        set(S.cur, path, title ? { fileId: res.fileId, title: title } : { fileId: res.fileId });
+        markDirty();
+        renderEditor();
+        toast('圖片已上傳，記得按「儲存」');
+      });
+    }).catch(function (e) { busy(false); showErr(e); });
+  }
+
+  /* ---------- 動作 ---------- */
+  function save() {
+    if (!S.dirty) return Promise.resolve(false);
+    return api('savePeriod', { periodId: S.cur.periodId, data: S.cur, baseVersion: S.cur.version }, '儲存中…').then(function (r) {
+      S.cur = r.data;
+      delete S.cur.__fileId;
+      S.dirty = false;
+      if (S.hasOrders) resetOrig();
+      renderEditor();
+      toast('已儲存（第 ' + r.data.version + ' 版）');
+      return true;
+    });
+  }
+  function act(name, el) {
+    var d = S.cur;
+    switch (name) {
+      case 'closeDlg': closeDialog(); return;
+      case 'new': newPeriodDialog(''); return;
+      case 'copy': newPeriodDialog(el.getAttribute('data-id')); return;
+      case 'edit': openEditor(el.getAttribute('data-id')); return;
+      case 'back': go('list'); return;
+      case 'save':
+        if (!S.dirty) { toast('沒有要儲存的修改'); return; }
+        save().catch(showErr);
+        return;
+      case 'check':
+        save().then(function () {
+          return api('checkPeriod', { periodId: d.periodId }, '檢查中…');
+        }).then(function (r) {
+          if (!r.errors.length && !r.warnings.length) { dialog('<h3>檢查通過</h3><p class="okmsg">✓ 可以上架</p><div class="acts"><button class="btn primary" data-act="closeDlg">好</button></div>'); return; }
+          var html = '<h3>檢查結果</h3>';
+          if (r.errors.length) html += '<b style="color:var(--err)">要修正</b><ul class="checkbox-list errs">' + r.errors.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+          if (r.warnings.length) html += '<b style="color:var(--warn)">提醒</b><ul class="checkbox-list warns">' + r.warnings.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+          dialog(html + '<div class="acts"><button class="btn primary" data-act="closeDlg">知道了</button></div>');
+        }).catch(showErr);
+        return;
+      case 'preview':
+        save().then(function () {
+          return api('previewLink', { periodId: d.periodId }, '產生預覽連結…');
+        }).then(function (r) {
+          dialog('<h3>預覽</h3><p>預覽連結 1 小時內有效（到 ' + esc(r.expiresAt) + '），只有拿到連結的人看得到，按提交不會送出。</p>' +
+            '<div class="acts"><button class="btn" data-act="closeDlg">關閉</button><a class="btn primary" href="' + esc(r.url) + '" target="_blank" rel="noopener" data-act="closeDlg">打開預覽</a></div>');
+        }).catch(showErr);
+        return;
+      case 'publish':
+        save().then(function () {
+          return confirmBox((d.status === 'paused' ? '重新上架' : '上架') + '團購 ' + d.periodId + '？',
+            '開團：' + fmt(S.cur.openAt) + '\n結單：' + fmt(S.cur.closeAt) + '\n\n上架後，開團時間一到，這一團就會出現在客人總入口；也可以把這一團的連結貼到 LINE 公告，客人點了直接進來。', '上架');
+        }).then(function (ok) {
+          if (!ok) return;
+          return api('publish', { periodId: d.periodId }, '上架中…').then(function (r) {
+            S.cur = r.data;
+            delete S.cur.__fileId;
+            S.sheetUrl = r.sheetUrl || S.sheetUrl;
+            S.customerLink = r.customerLink || S.customerLink;
+            renderEditor();
+            if (r.warnings && r.warnings.length) showList('已上架。另外有幾點提醒：', r.warnings, 'warns'); else toast('已上架');
+          });
+        }).catch(showErr);
+        return;
+      case 'copyLink':
+        copyText(el.getAttribute('data-url'), '連結');
+        return;
+      case 'allClosed':
+        S.showAllClosed = true;
+        renderList();
+        return;
+      case 'unpublish':
+        confirmBox('下架團購 ' + d.periodId + '？', '下架後客人打開這一團會看到「暫停接單」，客人總入口也不會列出它；已經下的訂單不受影響。之後可以再按「重新上架」。', '下架').then(function (ok) {
+          if (!ok) return;
+          return api('unpublish', { periodId: d.periodId }, '下架中…').then(function (r) {
+            S.cur = r.data;
+            delete S.cur.__fileId;
+            renderEditor();
+            toast('已下架');
+          });
+        }).catch(showErr);
+        return;
+      case 'autoClose':
+        var lo = isoToLocal(d.openAt);
+        if (!lo) { toast('請先填開團時間'); return; }
+        d.closeAt = localToIso(sundayNoon(lo));
+        markDirty();
+        renderEditor();
+        return;
+      case 'addItem':
+        d.items = d.items || [];
+        d.items.push({ title: '', description: '', price: null, shipDate: '', arrivalDays: 1, max: 20 });
+        markDirty();
+        renderEditor();
+        return;
+      case 'delItem':
+        var i = +el.getAttribute('data-i');
+        confirmBox('刪除品項 ' + (i + 1) + '？', (d.items[i].title || '（沒有標題）') + '\n\n刪除後要按「儲存」才會生效。', '刪除').then(function (ok) {
+          if (!ok) return;
+          d.items.splice(i, 1);
+          markDirty();
+          renderEditor();
+        });
+        return;
+      case 'moveItem':
+        var a = +el.getAttribute('data-i'), b = a + (+el.getAttribute('data-d'));
+        var tmp = d.items[a]; d.items[a] = d.items[b]; d.items[b] = tmp;
+        markDirty();
+        renderEditor();
+        return;
+      case 'addOpt':
+        var it = d.items[+el.getAttribute('data-i')];
+        if (!it.options || !it.options.length) {
+          it.options = [{ title: '', price: it.price }];
+          delete it.price;
+        } else {
+          it.options.push({ title: '', price: it.options[it.options.length - 1].price });
+        }
+        markDirty();
+        renderEditor();
+        return;
+      case 'delOpt':
+        var it2 = d.items[+el.getAttribute('data-i')];
+        it2.options.splice(+el.getAttribute('data-j'), 1);
+        if (!it2.options.length) { delete it2.options; it2.price = null; }
+        markDirty();
+        renderEditor();
+        return;
+      case 'addQ':
+        d.questions = d.questions || [];
+        d.questions.push({ type: 'radio', title: '', help: '', required: false, choices: ['是', '否'] });
+        markDirty();
+        renderEditor();
+        return;
+      case 'delQ':
+        var k = +el.getAttribute('data-k');
+        d.questions.splice(k, 1);
+        markDirty();
+        renderEditor();
+        return;
+      case 'moveQ':
+        var x = +el.getAttribute('data-k'), y = x + (+el.getAttribute('data-d'));
+        var t2 = d.questions[x]; d.questions[x] = d.questions[y]; d.questions[y] = t2;
+        markDirty();
+        renderEditor();
+        return;
+      case 'clearImg':
+        set(d, el.getAttribute('data-path'), el.getAttribute('data-path') === 'overview' ? { title: (d.overview || {}).title || '' } : null);
+        markDirty();
+        renderEditor();
+        return;
+      case 'staffAdd':
+        var em = $('staffEmail').value.trim().toLowerCase();
+        if (!em) return;
+        api('setStaff', { emails: S.me.staff.concat([em]) }, '更新名單…').then(function (r) {
+          S.me.staff = r.staff;
+          renderStaff();
+          toast('已加入 ' + em);
+        }).catch(showErr);
+        return;
+      case 'staffRemove':
+        var rm = el.getAttribute('data-email');
+        confirmBox('移除 ' + rm + '？', '移除後這個帳號就不能進後台。', '移除').then(function (ok) {
+          if (!ok) return;
+          return api('setStaff', { emails: S.me.staff.filter(function (s) { return s !== rm; }) }, '更新名單…').then(function (r) {
+            S.me.staff = r.staff;
+            renderStaff();
+          });
+        }).catch(showErr);
+        return;
+    }
+  }
+
+  /* ---------- 人員、紀錄 ---------- */
+  function renderStaff() {
+    var me = S.me;
+    var h = '<div class="bar"><h2>人員</h2></div><div class="card"><p class="hint" style="margin-top:0">名單上的 Google 帳號可以進後台。只有直銷站帳號能新增或移除。</p>' +
+      '<table class="log"><tr><th>帳號</th><th></th></tr>' +
+      '<tr><td>' + esc(me.owner) + '</td><td class="hint">直銷站帳號，固定可以進入</td></tr>' +
+      me.staff.map(function (s) {
+        return '<tr><td>' + esc(s) + '</td><td>' + (me.isOwner ? '<button class="btn small danger" data-act="staffRemove" data-email="' + esc(s) + '">移除</button>' : '') + '</td></tr>';
+      }).join('') + '</table>';
+    if (me.isOwner) {
+      h += '<div class="row2" style="margin-top:14px"><input type="email" id="staffEmail" placeholder="新增店員的 Gmail，例如 abc@gmail.com"><div><button class="btn primary" data-act="staffAdd">新增</button></div></div>';
+    }
+    main.innerHTML = h + '</div>';
+  }
+  function loadLog() {
+    return api('listLog', { limit: 100 }, '讀取紀錄…').then(function (r) {
+      main.innerHTML = '<div class="bar"><h2>後台紀錄</h2><span class="hint">最近 100 筆</span></div><div class="card">' +
+        (r.rows.length ? '<table class="log"><tr><th>時間</th><th>誰</th><th>動作</th><th>團購</th><th>內容</th></tr>' +
+          r.rows.map(function (x) { return '<tr>' + x.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'
+          : '<div class="empty">還沒有紀錄</div>') + '</div>';
+    }).catch(showErr);
+  }
+
+  /* ---------- 事件 ---------- */
+  document.addEventListener('click', function (e) {
+    var nav = e.target.closest('[data-nav]');
+    if (nav) { go(nav.getAttribute('data-nav')); return; }
+    var a = e.target.closest('[data-act]');
+    if (a) {
+      if (a.tagName !== 'A') e.preventDefault();
+      act(a.getAttribute('data-act'), a);
+    }
+  });
+  main.addEventListener('input', onField);
+  main.addEventListener('change', onField);
+  window.addEventListener('beforeunload', function (e) {
+    if (S.view === 'edit' && S.dirty) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  /* ---------- 開始 ---------- */
+  $('logout').addEventListener('click', logout);
+  var who = GAS ? (BOOT && BOOT.email) : '';
+  if (!GAS) {
+    // 從「團購後台」登入回來：憑證在網址 # 後面，存起來後馬上從網址拿掉
+    var m = location.hash.match(/[#&]t=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/);
+    if (m) {
+      try { localStorage.setItem(TOKEN_KEY, m[1]); } catch (e) { /* 無痕模式：只在這一頁有效 */ }
+      TOKEN = m[1];
+      history.replaceState(null, '', location.pathname + location.search);
+    } else {
+      try { TOKEN = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { TOKEN = ''; }
+    }
+    var info = tokenInfo(TOKEN);
+    if (!info || info.x <= Date.now()) { renderLogin(TOKEN ? '登入已過期，請重新登入。' : ''); return; }
+    who = info.e;
+    $('logout').hidden = false;
+  }
+  api('whoami', {}, '確認帳號…').then(function (r) {
+    S.me = r;
+    $('me').textContent = r.actor + (r.isOwner ? '（直銷站帳號）' : '');
+    go('list');
+  }).catch(function (e) {
+    if (e && e.auth) return;
+    main.innerHTML = '<div class="card"><h3>沒辦法進入後台</h3><p>' + esc(e.message) + '</p><p class="hint">目前登入的 Google 帳號：' +
+      esc(who || '（讀不到）') + '。要開通請聯絡直銷站帳號的管理者，把你的 Gmail 加進人員名單。</p>' +
+      (GAS ? '' : '<button class="btn" id="relogin">換一個 Google 帳號登入</button>') + '</div>';
+    if ($('relogin')) $('relogin').onclick = logout;
+  });
+})();
+</script>
+</body>
+</html>
