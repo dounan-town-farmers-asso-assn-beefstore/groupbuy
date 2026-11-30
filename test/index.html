@@ -204,6 +204,13 @@ var PRIVACY_NOTICE = '雲林縣斗南鎮農會（以下稱本會）農民直銷�
   '請打 05-5970066，或私訊 LINE 官方帳號 @pbc1820t。\n' +
   '八、不提供的影響：您可以自由決定是否提供；但沒有姓名、電話，或不同意本告知事項時，無法完成訂購與取貨聯繫。';
 var PRIVACY_MARK = '同意';
+
+/* 團購 LINE 群組：每團預設用這一個（結單頁「回團購 LINE 群組」按鈕）；後台可以從下拉選單換、或新增其他連結 */
+var DEFAULT_LINE_GROUP = {
+  name: '斗南直銷站團購群組',
+  url: 'https://line.me/ti/g2/XvMiF5b7zsFn0-ADKGhbcm7MPbUWe6cjgAPvAA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default'
+};
+function isLinkUrl(u) { return /^https:\/\/[^\s"'<>]+$/.test(String(u || '')); }
 var CANCEL_MARK = '取消';
 var BAG_REMINDER = '貼心小提醒：取貨時記得帶環保購物袋';
 var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -289,18 +296,35 @@ function shortName(title) {
 }
 
 /**
- * 把每期資料攤平成「一個數量欄＝一行」：單品一行，多口味每種口味一行。
+ * 每個品項的日期怎麼填（廠商不一定都有給，打勾才需要填）：
+ *   none     沒有日期：收據寫「到貨日依群組公告」，不加行事曆
+ *   ship     有出貨日：預計到店日＝出貨日＋幾天
+ *   arrival  直接填到店日（廠商只給到貨日時）
+ * 舊資料沒有 dateMode：有出貨日就是 ship，有到貨日就是 arrival，都沒有是 none。
+ */
+var DATE_MODES = { none: '沒有日期', ship: '填出貨日', arrival: '填到貨日' };
+function dateModeOf(it) {
+  var m = it && it.dateMode;
+  if (m === 'none' || m === 'ship' || m === 'arrival') return m;
+  return it && it.shipDate ? 'ship' : it && it.arrivalDate ? 'arrival' : 'none';
+}
+
+/**
+ * 把每團資料攤平成「一個數量欄＝一行」：單品一行，多口味每種口味一行。
  * key 用品項／口味的穩定編號（id）；舊資料沒有 id 時退回用順序（i0、i3o1）。
  */
 function flattenLines(data) {
   var out = [];
   (data.items || []).forEach(function (it, i) {
     var itemKey = it.id || ('i' + i);
+    var mode = dateModeOf(it);
     var base = {
       itemIndex: i,
       itemKey: itemKey,
-      shipDate: it.shipDate || '',
-      arrivalDays: it.arrivalDays == null ? DEFAULTS.arrivalDays : it.arrivalDays,
+      dateMode: mode,
+      shipDate: mode === 'ship' ? it.shipDate || '' : '',
+      arrivalDate: mode === 'arrival' ? it.arrivalDate || '' : '',
+      arrivalDays: it.arrivalDays == null || it.arrivalDays === '' ? DEFAULTS.arrivalDays : it.arrivalDays,
       max: it.max || DEFAULTS.max
     };
     if (it.options && it.options.length) {
@@ -313,7 +337,9 @@ function flattenLines(data) {
           colTitle: op.title,
           name: op.name || shortName(op.title),
           price: op.price,
-          shipDate: op.shipDate || base.shipDate,
+          dateMode: mode,
+          shipDate: mode === 'ship' ? op.shipDate || base.shipDate : '',
+          arrivalDate: mode === 'arrival' ? op.arrivalDate || base.arrivalDate : '',
           arrivalDays: op.arrivalDays == null ? base.arrivalDays : op.arrivalDays,
           max: op.max || base.max,
           soldOut: !!(it.soldOut || op.soldOut)
@@ -328,7 +354,9 @@ function flattenLines(data) {
         colTitle: it.title,
         name: it.name || shortName(it.title),
         price: it.price,
+        dateMode: mode,
         shipDate: base.shipDate,
+        arrivalDate: base.arrivalDate,
         arrivalDays: base.arrivalDays,
         max: base.max,
         soldOut: !!it.soldOut
@@ -508,7 +536,7 @@ function publicPeriod(data, imageUrlFromId) {
     openAt: data.openAt,
     closeAt: data.closeAt,
     closeLabel: data.closeAt ? closeLabel(data.closeAt) : '',
-    lineGroupUrl: data.lineGroupUrl || '',
+    lineGroupUrl: data.lineGroupUrl || DEFAULT_LINE_GROUP.url,
     agreeTitle: data.agreeTitle || DEFAULT_AGREE_TITLE,
     agreeOption: AGREE_OPTION,
     items: (data.items || []).map(function (it, i) {
@@ -586,7 +614,7 @@ function checkPeriodData(data) {
   }
   if (!data.items || !data.items.length) errors.push('沒有任何品項');
   if (!data.headerImage) warnings.push('沒有頁首圖 headerImage');
-  if (!data.lineGroupUrl) warnings.push('沒有團購群組連結 lineGroupUrl（結單頁會少一個按鈕）');
+  if (data.lineGroupUrl && !isLinkUrl(data.lineGroupUrl)) errors.push('團購 LINE 群組連結要是 https:// 開頭的網址');
   if (data.pickupLastOffset != null && !(data.pickupLastOffset >= 0 && data.pickupLastOffset <= 7)) {
     errors.push('pickupLastOffset 要是 0～7');
   }
@@ -598,15 +626,27 @@ function checkPeriodData(data) {
     if (seen[l.colTitle]) warnings.push(where + '標題和其他品項一樣，試算表會有兩欄同名，建議改得能分辨');
     seen[l.colTitle] = true;
     if (!(typeof l.price === 'number' && l.price > 0 && Math.floor(l.price) === l.price)) errors.push(where + '缺單價 price，或不是正整數');
-    if (l.shipDate && !isValidYmd(l.shipDate)) errors.push(where + '出貨日 shipDate 格式要是 2026-12-08');
-    if (!l.shipDate) warnings.push(where + '沒有出貨日，收據會寫「到貨日依群組公告」，不進行事曆');
-    if (!(l.arrivalDays >= 0 && l.arrivalDays <= 14 && Math.floor(l.arrivalDays) === l.arrivalDays)) errors.push(where + 'arrivalDays 要是 0～14 的整數');
     if (!(l.max >= 1 && l.max <= 99 && Math.floor(l.max) === l.max)) errors.push(where + 'max 要是 1～99 的整數');
-    if (l.shipDate && isValidYmd(l.shipDate) && !isNaN(close) && l.shipDate < tpeParts(close).ymd) {
-      warnings.push(where + '出貨日早於結單日，請再確認');
-    }
+    // 口味自己另外填了出貨／到貨日時才在這裡檢查格式；品項的日期在下面一起檢查
+    if (l.optionIndex >= 0 && l.shipDate && !isValidYmd(l.shipDate)) errors.push(where + '出貨日格式要是 2026-12-08');
+    if (l.optionIndex >= 0 && l.arrivalDate && !isValidYmd(l.arrivalDate)) errors.push(where + '到貨日格式要是 2026-12-08');
   });
+  var closeYmd = isNaN(close) ? '' : tpeParts(close).ymd;
   (data.items || []).forEach(function (it, i) {
+    // 日期是選填：沒勾就不檢查；勾了才要填
+    var where = '第 ' + (i + 1) + ' 項「' + shortName(it.title || '') + '」';
+    var mode = dateModeOf(it);
+    if (mode === 'ship') {
+      if (!it.shipDate) errors.push(where + '勾了「廠商有提供日期」並選了出貨日，但還沒填出貨日（沒有日期就把勾拿掉）');
+      else if (!isValidYmd(it.shipDate)) errors.push(where + '出貨日格式要是 2026-12-08');
+      else if (closeYmd && it.shipDate < closeYmd) warnings.push(where + '出貨日早於結單日，請再確認');
+      var ad = it.arrivalDays == null || it.arrivalDays === '' ? DEFAULTS.arrivalDays : it.arrivalDays;
+      if (!(ad >= 0 && ad <= 14 && Math.floor(ad) === ad)) errors.push(where + '出貨後幾天到店要是 0～14 的整數');
+    } else if (mode === 'arrival') {
+      if (!it.arrivalDate) errors.push(where + '勾了「廠商有提供日期」並選了到貨日，但還沒填到貨日（沒有日期就把勾拿掉）');
+      else if (!isValidYmd(it.arrivalDate)) errors.push(where + '到貨日格式要是 2026-12-08');
+      else if (closeYmd && it.arrivalDate < closeYmd) warnings.push(where + '到貨日早於結單日，請再確認');
+    }
     if (!it.image || !(it.image.fileId || it.image.url)) warnings.push('第 ' + (i + 1) + ' 項沒有商品圖');
     warnings.push.apply(warnings, richWarnings(it.description, '第 ' + (i + 1) + ' 項說明'));
   });
@@ -733,15 +773,17 @@ function validateOrder(data, payload) {
 /* ---------- 取貨趟數 ---------- */
 
 /**
- * entries: [{ name, qty, shipDate, arrivalDays }]（只放有買的）
- * 依預計到貨日排序；從最早到貨的開始，把落在它取貨期限內的品項放同一趟，
- * 這一趟的取貨日＝其中最晚到的那天。沒有出貨日的放 unscheduled。
+ * entries: [{ name, qty, shipDate, arrivalDays, arrivalDate }]（只放有買的）
+ * 預計到店日＝到貨日（有填的話），否則出貨日＋幾天；兩個都沒有的放 unscheduled（到貨日依群組公告）。
+ * 依預計到店日排序；從最早到的開始，把落在它取貨期限內的品項放同一趟，這一趟的取貨日＝其中最晚到的那天。
  */
 function computeTrips(entries, lastOffset) {
   var off = lastOffset == null ? DEFAULTS.pickupLastOffset : lastOffset;
   var sched = [], unscheduled = [];
   entries.forEach(function (e) {
-    if (e.shipDate) {
+    if (e.arrivalDate && isValidYmd(e.arrivalDate)) {
+      sched.push({ entry: e, arrival: e.arrivalDate });
+    } else if (e.shipDate && isValidYmd(e.shipDate)) {
       sched.push({ entry: e, arrival: addDays(e.shipDate, e.arrivalDays == null ? DEFAULTS.arrivalDays : e.arrivalDays) });
     } else {
       unscheduled.push(e);
@@ -774,7 +816,7 @@ function buildReceipt(data, clean, orderId, createdAtMs) {
   flattenLines(data).forEach(function (l) {
     var q = clean.qty[l.key] || 0;
     if (!q) return;
-    items.push({ key: l.key, name: l.name, qty: q, price: l.price, subtotal: q * l.price, shipDate: l.shipDate, arrivalDays: l.arrivalDays });
+    items.push({ key: l.key, name: l.name, qty: q, price: l.price, subtotal: q * l.price, shipDate: l.shipDate, arrivalDays: l.arrivalDays, arrivalDate: l.arrivalDate });
     total += q * l.price;
   });
   var t = computeTrips(items, data.pickupLastOffset);
