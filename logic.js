@@ -90,12 +90,22 @@ function tpeLabel(ms) {
   var p = tpeParts(ms);
   return p.ymd.replace(/-/g, '/') + ' ' + p.hhmm;
 }
-/** 結單時間 → 12/6（日）中午 12:00 */
+/**
+ * 開團、結單時間 → 12/6（日）中午 12:00、12/9（三）晚上 9:00、12/10（四）上午 10:30
+ * 結單不一定在週日中午了，所以用台灣習慣的「上午／下午／晚上＋12 小時制」
+ */
 function closeLabel(iso) {
   var p = tpeParts(Date.parse(iso));
-  var h = +p.hhmm.split(':')[0];
-  var when = h === 12 ? '中午 ' : h < 12 ? '上午 ' : '下午 ';
-  return mdLabel(p.ymd) + when + p.hhmm;
+  var t = p.hhmm.split(':');
+  var h = +t[0], m = t[1];
+  var when, h12;
+  if (h === 0) { when = '凌晨 '; h12 = 12; }
+  else if (h < 6) { when = '凌晨 '; h12 = h; }
+  else if (h < 12) { when = '上午 '; h12 = h; }
+  else if (h === 12) { when = '中午 '; h12 = 12; }
+  else if (h < 18) { when = '下午 '; h12 = h - 12; }
+  else { when = '晚上 '; h12 = h - 12; }
+  return mdLabel(p.ymd) + when + h12 + ':' + m;
 }
 function pickupHours(ymd) {
   return { start: '09:00', end: weekdayOf(ymd) === 0 ? '17:00' : '18:00' };
@@ -408,14 +418,11 @@ function checkPeriodData(data) {
   if (!isPeriodId(data.periodId)) errors.push('團購編號要是開團日期 4 位數字，同一天第二團起加英文大寫字母（例如 1204、1204B）');
   if (!data.title) errors.push('缺 title');
   var open = Date.parse(data.openAt), close = Date.parse(data.closeAt);
-  if (isNaN(open)) errors.push('openAt 不是有效時間（例：2026-12-04T09:00:00+08:00）');
-  if (isNaN(close)) errors.push('closeAt 不是有效時間（例：2026-12-06T12:00:00+08:00）');
-  if (!isNaN(open) && !isNaN(close)) {
-    if (close <= open) errors.push('closeAt 要晚於 openAt');
-    var cp = tpeParts(close);
-    if (!data.allowAnyCloseTime && (weekdayOf(cp.ymd) !== 0 || cp.hhmm !== '12:00')) {
-      errors.push('結單時間是 ' + closeLabel(data.closeAt) + '，不是週日中午 12:00（真的要例外，資料檔加 "allowAnyCloseTime": true）');
-    }
+  if (isNaN(open)) errors.push('還沒填開團時間（openAt，例：2026-12-04T09:00:00+08:00）');
+  if (isNaN(close)) errors.push('還沒填結單時間（closeAt，例：2026-12-06T12:00:00+08:00）');
+  // 結單哪一天、幾點都可以（2026/11/30 拿掉「只能週日中午」），只要晚於開團時間
+  if (!isNaN(open) && !isNaN(close) && close <= open) {
+    errors.push('結單時間（' + closeLabel(data.closeAt) + '）要晚於開團時間（' + closeLabel(data.openAt) + '）');
   }
   if (!data.items || !data.items.length) errors.push('沒有任何品項');
   if (!data.headerImage) warnings.push('沒有頁首圖 headerImage');
