@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>斗南鎮農會農民直銷站｜團購下單</title>
+<meta name="description" content="斗南鎮農會農民直銷站的團購：選數量、填姓名電話就完成，送出後馬上拿到收據。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="斗南鎮農會農民直銷站｜團購下單">
+<meta property="og:description" content="斗南鎮農會農民直銷站的團購：選數量、填姓名電話就完成，送出後馬上拿到收據。">
+<meta name="theme-color" content="#FAEBE3">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@900&display=swap">
+<style>
+:root{
+  --accent:#DB7942; --accent-dark:#B8602F; --accent-soft:#FDF1EA;
+  --bg:#FAEBE3; --text:#202124; --muted:#5f6368; --border:#dadce0; --err:#d93025;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);
+  font-family:Roboto,"PingFang TC","Heiti TC","Microsoft JhengHei","Noto Sans CJK TC",Arial,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+a{color:#1a73e8}
+.wrap{max-width:640px;margin:0 auto;padding:12px 0 40px}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:24px;margin-top:12px;position:relative}
+.hdr{margin-top:12px;border-radius:8px;overflow:hidden;background:#fff;line-height:0}
+.hdr img{width:100%;display:block}
+.title-card{border-top:10px solid var(--accent);padding-top:22px}
+.title-card h1{font-size:32px;font-weight:400;line-height:1.25;margin:0 0 12px}
+.desc{white-space:pre-line;font-size:15px;line-height:1.65;word-break:break-word}
+.req-note{color:var(--err);font-size:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.sec-title{font-size:20px;line-height:1.4;margin-bottom:8px;word-break:break-word}
+.sec-card{padding-top:18px}
+.img-card{padding:16px 24px}
+.img-card img{max-width:100%;display:block;border-radius:2px}
+.q-title{display:block;font-size:16px;line-height:1.5;margin-bottom:14px;white-space:pre-line;word-break:break-word}
+.q-title .req{color:var(--err);margin-left:2px}
+.sel select{-webkit-appearance:none;appearance:none;font:inherit;font-size:16px;color:var(--text);
+  min-width:170px;padding:11px 44px 11px 14px;border:1px solid var(--border);border-radius:4px;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='%235f6368' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center}
+.sel select.picked{border-color:var(--accent);background-color:var(--accent-soft);font-weight:700}
+.txt{width:60%;font:inherit;font-size:16px;color:var(--text);border:none;border-bottom:1px solid var(--border);
+  padding:8px 0;outline:none;background:transparent;border-radius:0}
+.txt:focus{border-bottom:2px solid var(--accent);padding-bottom:7px}
+.chk{display:flex;align-items:flex-start;gap:12px;font-size:16px;cursor:pointer;line-height:1.5}
+.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent);flex:none}
+.card.has-err{border-color:var(--err)}
+.err{display:none;color:var(--err);font-size:14px;margin-top:12px;align-items:center;gap:8px}
+.has-err .err,.err.show{display:flex}
+.err::before{content:"!";display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;
+  background:var(--err);color:#fff;font-size:12px;font-weight:700;flex:none}
+.sum{margin-top:16px;padding:0 4px;font-size:16px;color:var(--muted);min-height:24px}
+.sum b{color:var(--text)}
+.actions{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:0 4px}
+.btn-submit{font:inherit;font-size:16px;font-weight:500;color:#fff;background:var(--accent);border:none;border-radius:4px;
+  height:44px;padding:0 28px;cursor:pointer;letter-spacing:.05em}
+.btn-submit:disabled{opacity:.6}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:28px;line-height:1.8}
+.banner{background:#FFF8E1;border:1px solid #F2D48A;border-radius:8px;padding:14px 16px;margin-top:12px;font-size:15px;line-height:1.6}
+.banner a{display:inline-block;margin-top:8px;font-weight:700}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;align-items:center;justify-content:center;z-index:9;flex-direction:column;gap:16px;font-size:18px}
+.busy.on{display:flex}
+.spin{width:44px;height:44px;border:4px solid #f3d3c1;border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fail{display:none;background:#FCE8E6;color:#a50e0e;border-radius:8px;padding:14px 16px;margin-top:12px;font-size:16px;line-height:1.6}
+.fail.on{display:block}
+
+/* 收據頁 */
+.ok h1{margin-bottom:8px}
+.big-id{font-size:20px;margin:4px 0 12px}
+.big-id b{font-size:28px;letter-spacing:.04em}
+.lead{font-size:17px;line-height:1.8;margin:0}
+.step{font-size:20px;font-weight:700;margin-bottom:12px}
+.rc-wrap{position:relative;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#F3ECDF;min-height:200px}
+.rc-wrap img{width:100%;display:block;-webkit-touch-callout:default}
+.rc-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px}
+.btn-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:14px;padding:10px 16px;
+  font:inherit;font-size:18px;font-weight:700;color:#fff;background:var(--accent);border:none;border-radius:8px;
+  text-decoration:none;cursor:pointer;text-align:center;line-height:1.4}
+.btn-big:active{background:var(--accent-dark)}
+.btn-outline{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:12px;padding:10px 16px;
+  font-size:17px;font-weight:700;color:var(--accent-dark);background:#fff;border:2px solid var(--accent);border-radius:8px;text-decoration:none;text-align:center}
+.hint{font-size:15px;color:var(--muted);line-height:1.7;margin:12px 0 0}
+.hint b{color:var(--text)}
+.trip{background:#F8F9FA;border-radius:8px;padding:12px 14px;margin-top:10px;font-size:16px;line-height:1.6}
+.trip b{font-size:17px}
+.small-link{display:block;text-align:center;margin-top:10px;font-size:15px}
+.btn-outline{font-family:inherit;cursor:pointer}
+.btn-line{background:#06C755}
+.btn-line:active{background:#05A648}
+.bag{margin:12px 0 0;font-size:16px;font-weight:700;color:#3F7A35}
+.q-help{font-size:14px;color:var(--muted);margin:-6px 0 12px;white-space:pre-line}
+.txt.area{width:100%;resize:vertical;line-height:1.6}
+.choices{display:flex;flex-direction:column;gap:14px}
+.banner.preview{background:#E8F0FE;border-color:#AECBFA}
+#shareUrl{width:100%;font-size:15px}
+.info{font-size:16px;line-height:1.9;margin:0}
+
+/* 農會 LOGO 抬頭 */
+.brand{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 16px;margin-top:12px}
+.brand svg{height:44px;width:auto;display:block;flex:none}
+.brand .bname{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:700;font-size:22px;color:#3E342B;letter-spacing:.04em;white-space:nowrap}
+.brand-link{display:block;text-decoration:none;color:inherit}
+
+/* 開團列表 */
+.gcard{display:block;background:#fff;border:1px solid var(--border);border-radius:8px;margin-top:12px;overflow:hidden;text-decoration:none;color:var(--text)}
+.gcard:active{background:#fffaf6}
+.gimg{width:100%;display:block;aspect-ratio:4/1;object-fit:cover;background:#F3ECDF}
+.gbody{padding:16px 20px 18px}
+.gtitle{font-size:20px;font-weight:700;line-height:1.4;word-break:break-word}
+.gmeta{font-size:15px;color:var(--muted);margin-top:4px}
+.gmeta b{color:var(--text)}
+.thumbs{display:flex;gap:8px;margin-top:12px}
+.thumbs img{width:31%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:#F3ECDF;display:block}
+.gbtn{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:50px;border-radius:8px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;font-size:13px;font-weight:700;vertical-align:1px}
+.tag.today{background:#FCE8E6;color:#B23A2E}
+.tag.soon{background:#FFF3E0;color:#9A5B00}
+.grow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eee;text-decoration:none;color:var(--text)}
+.grow:first-of-type{border-top:none}
+.grow img{width:64px;height:64px;object-fit:cover;border-radius:6px;background:#F3ECDF;flex:none}
+.grow .gt{flex:1;font-size:16px;line-height:1.5}
+.grow .gt span{font-size:14px;color:var(--muted)}
+.grow .arr{font-size:26px;color:var(--accent-dark)}
+.more{display:block;margin-top:12px;padding:12px 16px;background:#fff;border:1px solid var(--border);border-radius:8px;font-size:16px;font-weight:700;color:var(--accent-dark);text-decoration:none}
+.loading{display:flex;align-items:center;gap:14px;font-size:17px;color:var(--muted)}
+.loading .spin{width:30px;height:30px;border-width:3px;flex:none}
+
+@media (max-width:660px){
+  .wrap{padding:0 0 32px}
+  .card,.hdr,.brand,.gcard,.more{border-radius:0;margin-top:8px}
+  .brand,.gcard,.more{border-left:none;border-right:none}
+  .gbody{padding:14px 16px 16px}
+  .card{padding:18px 16px;border-left:none;border-right:none}
+  .img-card{padding:12px 16px}
+  .title-card h1{font-size:24px}
+  .txt{width:100%}
+  .sel select{width:100%}
+  .banner,.fail{border-radius:0;margin-left:0;margin-right:0}
+  .actions,.sum{padding:0 16px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="busy" id="busy"><div class="spin"></div><div>提交中，請稍候…</div></div>
+<script>var BOOT = null;</script>
+<script>var API_URL = "https://script.google.com/macros/s/AKfycbyK_uNRmWyKGyivNvPmn8CjT9DEyV_HX8aSaCAlNcMgGHO8zvp5nclR2g8k1IcGDnml2g/exec";</script>
+<!--DEV_INJECT-->
+<script>
+(function () {
+  'use strict';
+  /*
+   * 兩種跑法：
+   *   靜態頁（正式）：BOOT 是 null，跟 API_URL（Apps Script /exec）要 JSON、用 POST 送單；頁面頂端沒有 Google 提示列
+   *   備用頁（直接開 /exec）：伺服器把 BOOT 放進頁面，用 google.script.run 送單
+   */
+  var B = BOOT;
+  var GAS = !!B;
+  var API = typeof API_URL === 'string' ? API_URL : '';
+  var app = document.getElementById('app');
+  var LOGO_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"247.3\" height=\"71.7\" viewBox=\"0 0 247.3 71.7\">\r\n<g id=\"斗南鎮農會LOGO\" transform=\"translate(-40.53 0.08) scale(1.02)\">\r\n<g id=\"LOGO圖形\">\r\n<path d=\"M98.7 24.6 C97.63 24.13 94.62 23.03 92.1 22.5 C89.58 21.97 86.35 21.43 83.6 21.4 C80.85 21.37 78.05 21.8 75.6 22.3 C73.15 22.8 70.88 23.55 68.9 24.4 C66.92 25.25 65.47 26.2 63.7 27.4 C61.93 28.6 59.7 30.4 58.3 31.6 C56.9 32.8 56.75 32.95 55.3 34.6 C53.85 36.25 51.2 39.23 49.6 41.5 C48 43.77 44.7 47.98 45.7 48.2 C46.7 48.42 53.3 43.9 55.6 42.8 C57.9 41.7 58 41.92 59.5 41.6 C61 41.28 62.48 40.83 64.6 40.9 C66.72 40.97 70.23 41.53 72.2 42 C74.17 42.47 74.95 42.9 76.4 43.7 C77.85 44.5 80.05 46.28 80.9 46.8 C81.75 47.32 81.17 47.83 81.5 46.8 C81.83 45.77 81.82 42.95 82.9 40.6 C83.98 38.25 86.23 34.8 88 32.7 C89.77 30.6 91.75 29.23 93.5 28 C95.25 26.77 97.63 25.87 98.5 25.3 C99.37 24.73 99.77 25.07 98.7 24.6 Z\" fill=\"#0F8F3A\"/>\r\n<path d=\"M117.5 25.1 C116.42 25.05 113.12 25.13 110.9 25.5 C108.68 25.87 106.08 26.6 104.2 27.3 C102.32 28 101.32 28.48 99.6 29.7 C97.88 30.92 95.58 32.75 93.9 34.6 C92.22 36.45 90.52 38.58 89.5 40.8 C88.48 43.02 88.03 45.63 87.8 47.9 C87.57 50.17 87.88 52.83 88.1 54.4 C88.32 55.97 88.72 56.58 89.1 57.3 C89.48 58.02 89.83 58.32 90.4 58.7 C90.97 59.08 91.37 59.52 92.5 59.6 C93.63 59.68 95.8 59.57 97.2 59.2 C98.6 58.83 99.88 58.08 100.9 57.4 C101.92 56.72 102.52 56.13 103.3 55.1 C104.08 54.07 104.92 52.67 105.6 51.2 C106.28 49.73 106.87 48.4 107.4 46.3 C107.93 44.2 108.2 40.87 108.8 38.6 C109.4 36.33 110.15 34.38 111 32.7 C111.85 31.02 112.83 29.65 113.9 28.5 C114.97 27.35 116.8 26.37 117.4 25.8 C118 25.23 118.58 25.15 117.5 25.1 Z\" fill=\"#8BC03A\"/>\r\n<path d=\"M81.2 18.3 C80.52 18.7 80.15 18.8 81.5 18.8 C82.85 18.8 87.15 18.28 89.3 18.3 C91.45 18.32 92.9 18.62 94.4 18.9 C95.9 19.18 96.63 19.23 98.3 20 C99.97 20.77 102.22 23.13 104.4 23.5 C106.58 23.87 108.93 22.45 111.4 22.2 C113.87 21.95 118.05 22.28 119.2 22 C120.35 21.72 119.35 21.4 118.3 20.5 C117.25 19.6 114.72 17.57 112.9 16.6 C111.08 15.63 109.02 15.13 107.4 14.7 C105.78 14.27 105.5 14.05 103.2 14 C100.9 13.95 96.53 14 93.6 14.4 C90.67 14.8 87.67 15.75 85.6 16.4 C83.53 17.05 81.88 17.9 81.2 18.3 Z\" fill=\"#8BC03A\"/>\r\n<path d=\"M77.9 2.7 C77.18 2.32 76.22 2.35 75.5 2.4 C74.78 2.45 74.4 2.53 73.6 3 C72.8 3.47 71.58 4.35 70.7 5.2 C69.82 6.05 68.9 7.05 68.3 8.1 C67.7 9.15 67.35 10.38 67.1 11.5 C66.85 12.62 66.78 13.98 66.8 14.8 C66.82 15.62 66.92 15.83 67.2 16.4 C67.48 16.97 68.08 17.82 68.5 18.2 C68.92 18.58 69.07 18.65 69.7 18.7 C70.33 18.75 71.37 18.82 72.3 18.5 C73.23 18.18 74.4 17.48 75.3 16.8 C76.2 16.12 77.02 15.33 77.7 14.4 C78.38 13.47 78.98 12.27 79.4 11.2 C79.82 10.13 80.13 9.08 80.2 8 C80.27 6.92 80.18 5.58 79.8 4.7 C79.42 3.82 78.62 3.08 77.9 2.7 Z\" fill=\"#F0812A\"/>\r\n</g>\r\n<g id=\"LOGO標準字\">\r\n<text x=\"129.5\" y=\"38.6\" font-family=\"Noto Sans TC\" font-weight=\"500\" font-size=\"28\" fill=\"#127E32\" letter-spacing=\"-0.6\">斗南鎮農會</text>\r\n<text x=\"127\" y=\"55.6\" font-family=\"Noto Sans TC\" font-weight=\"700\" font-size=\"10.6\" fill=\"#666666\">DouNan Town</text>\r\n<text x=\"205\" y=\"55.6\" font-family=\"Noto Sans TC\" font-weight=\"500\" font-size=\"7.3\" fill=\"#666666\">Farmers' Association</text>\r\n</g>\r\n</g>\r\n</svg>";
+  var FALLBACK_STORE = {"name":"斗南鎮農會農民直銷站","address":"雲林縣斗南鎮大同路10號","phone":"05-5970066","tel":"055970066","lineId":"@pbc1820t","hours":"週一～六 09:00–18:00／週日 09:00–17:00"}; // 載入失敗時顯示的聯絡方式（建置時從 Logic.gs 的 STORE 帶入）
+  var C = { bg: '#F3ECDF', paper: '#FFFDF8', frame: '#E6DAC3', ink: '#3E342B', soft: '#6E6256', line: '#B9A88E', price: '#B23A2E', green: '#3F7A35' };
+  var F = {
+    sans: '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',
+    serif: '"Noto Serif TC","PingFang TC",serif',
+    mono: '"IBM Plex Mono","Noto Sans TC",monospace'
+  };
+  var NONCE = makeNonce();
+  var receiptCanvas = null;
+
+  /* ---------- 小工具 ---------- */
+  function makeNonce() {
+    try {
+      var a = new Uint32Array(4);
+      crypto.getRandomValues(a);
+      return Array.prototype.map.call(a, function (x) { return x.toString(36); }).join('');
+    } catch (e) {
+      return String(Date.now()) + Math.random().toString(36).slice(2);
+    }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function linkify(s) {
+    return esc(s).replace(/https?:\/\/[^\s<]+/g, function (u) {
+      return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>';
+    });
+  }
+  function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
+  function $(id) { return document.getElementById(id); }
+  function device() {
+    if (window.__DEVICE_OVERRIDE) return window.__DEVICE_OVERRIDE;
+    var ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'other';
+  }
+  function inLine() { return /\bLine\//i.test(navigator.userAgent || ''); }
+  function withQuery(u, q) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + q; }
+  /* 網址：靜態頁用自己的網址；備用頁在 Google 的框裡，要用伺服器給的 /exec */
+  function pageBase() { return GAS ? (B.appUrl || '') : location.href.split(/[?#]/)[0]; }
+  function groupUrl(id) { return withQuery(pageBase(), 'g=' + encodeURIComponent(id)); }
+  function currentUrl() {
+    return B.period && B.state === 'open' && !B.preview ? groupUrl(B.period.periodId) : pageBase();
+  }
+  function externalUrl() { return withQuery(currentUrl(), 'openExternalBrowser=1'); }
+  var clockSkew = 0;
+  function serverNow() { return Date.now() + clockSkew; }
+  function tpeYmd(ms) { return new Date(ms + 8 * 3600000).toISOString().slice(0, 10); }
+  /** 今天結單／明天結單的小標籤 */
+  function closeTag(closeAt) {
+    var c = Date.parse(closeAt), now = serverNow();
+    if (isNaN(c) || c <= now) return '';
+    var d = (Date.parse(tpeYmd(c)) - Date.parse(tpeYmd(now))) / 86400000;
+    if (d === 0) return '<span class="tag today">今天結單</span>';
+    if (d === 1) return '<span class="tag soon">明天結單</span>';
+    return '';
+  }
+  function othersOf(id) {
+    return (B.groups || []).filter(function (g) { return g.periodId !== id; });
+  }
+  function normalizePhoneLite(s) {
+    return String(s || '')
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[\s\-－—–()（）.]/g, '').replace(/^\+?886/, '0');
+  }
+  function phoneOk(p) { return /^09\d{8}$/.test(p) || /^0[2-8]\d{7,8}$/.test(p) || p === '777'; }
+
+  /* ---------- 農會 LOGO 抬頭 ---------- */
+  function brandBar() {
+    var inner = '<div class="brand">' + LOGO_SVG + '<span class="bname">農民直銷站</span></div>';
+    if (B && !B.preview && pageBase()) return '<a class="brand-link" href="' + esc(pageBase()) + '" target="_top" aria-label="斗南鎮農會農民直銷站 團購首頁">' + inner + '</a>';
+    return inner;
+  }
+  function lineBanner() {
+    if (!inLine()) return '';
+    return '<div class="banner">建議改用手機的瀏覽器打開，存收據、加行事曆會比較順。<br>' +
+      '<a href="' + esc(externalUrl()) + '" target="_top">👉 改用瀏覽器打開</a></div>';
+  }
+  function setTitle(t) { document.title = t ? t + '｜斗南直銷站團購' : '斗南鎮農會農民直銷站｜團購下單'; }
+
+  /* ---------- 載入中、載入失敗 ---------- */
+  function renderLoading() {
+    app.innerHTML = '<div class="wrap"><div class="brand">' + LOGO_SVG + '<span class="bname">農民直銷站</span></div>' +
+      '<div class="card"><div class="loading"><div class="spin"></div><div>團購資料載入中，請稍候…</div></div></div></div>';
+  }
+
+  /* ---------- 開團列表（兩團以上） ---------- */
+  function groupCard(g) {
+    var thumbs = (g.thumbs || []).slice(0, 3);
+    return '<a class="gcard" href="' + esc(groupUrl(g.periodId)) + '" target="_top">' +
+      (g.headerImageUrl ? '<img class="gimg" loading="lazy" src="' + esc(g.headerImageUrl) + '" alt="">' : '') +
+      '<div class="gbody"><div class="gtitle">' + esc(g.title) + '</div>' +
+      '<div class="gmeta">結單：<b>' + esc(g.closeLabel) + '</b>' + closeTag(g.closeAt) + '</div>' +
+      (g.itemCount ? '<div class="gmeta">共 ' + g.itemCount + ' 樣商品</div>' : '') +
+      (thumbs.length ? '<div class="thumbs">' + thumbs.map(function (u) { return '<img loading="lazy" src="' + esc(u) + '" alt="">'; }).join('') + '</div>' : '') +
+      '<span class="gbtn">看商品、下單 ›</span></div></a>';
+  }
+  function renderList() {
+    var gs = B.groups || [];
+    setTitle('');
+    var h = [brandBar(), lineBanner()];
+    h.push('<div class="card title-card"><h1>團購開團中</h1><div class="desc">目前有 <b>' + gs.length + '</b> 團可以下單。\n' +
+      '點進去選數量、填姓名電話就完成，送出後馬上拿到收據。\n每一團分開下單、分開拿收據。</div></div>');
+    gs.forEach(function (g) { h.push(groupCard(g)); });
+    h.push(contactCard());
+    h.push('<div class="foot">' + esc(B.store.name) + '｜' + esc(B.store.address) + '</div>');
+    app.innerHTML = '<div class="wrap">' + h.join('') + '</div>';
+    window.scrollTo(0, 0);
+  }
+
+  /* 結單頁、收據頁下方的「其他開團中」 */
+  function otherGroupsCard(excludeId, heading) {
+    var gs = othersOf(excludeId);
+    if (!gs.length || B.preview) return '';
+    return '<div class="card"><div class="step">' + esc(heading) + '</div>' + gs.map(function (g) {
+      var img = g.thumbs && g.thumbs[0] ? g.thumbs[0] : g.headerImageUrl;
+      return '<a class="grow" href="' + esc(groupUrl(g.periodId)) + '" target="_top">' +
+        (img ? '<img loading="lazy" src="' + esc(img) + '" alt="">' : '') +
+        '<div class="gt"><b>' + esc(g.title) + '</b><br><span>結單 ' + esc(g.closeLabel) + '</span>' + closeTag(g.closeAt) + '</div>' +
+        '<span class="arr">›</span></a>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- 結單／暫停／還沒開始／找不到 ---------- */
+  function renderClosed(state) {
+    var st = state || B.state;
+    var p = B.period;
+    var h = [brandBar()];
+    setTitle(p ? p.title : '');
+    if (p && p.headerImageUrl) h.push('<div class="hdr"><img src="' + esc(p.headerImageUrl) + '" alt=""></div>');
+    h.push('<div class="card title-card"><h1>' + esc(p ? p.title : '斗南直銷站團購') + '</h1>');
+    if (B.previewError) {
+      h.push('<div class="desc">' + esc(B.previewError) + '</div>');
+    } else if (st === 'paused') {
+      h.push('<div class="desc"><b>這一團暫停接單</b>\n有問題請打電話給直銷站。\n恢復接單會在團購群組公告。</div>');
+    } else if (st === 'scheduled') {
+      h.push('<div class="desc"><b>這一團還沒開始</b>' + (p && p.openLabel ? '\n開團時間：' + esc(p.openLabel) : '') +
+        '\n時間到了再打開這個網址，就可以下單。</div>');
+    } else if (st === 'notfound') {
+      h.push('<div class="desc"><b>找不到這一團</b>\n連結可能少了幾個字，或這一團已經移除。\n有問題請打電話問直銷站。</div>');
+    } else if (st === 'none') {
+      h.push('<div class="desc">目前沒有開團中的團購。\n下一團開團會在團購群組公告。</div>');
+    } else if (st === 'error') {
+      h.push('<div class="desc"><b>團購資料沒有載入成功</b>\n網路可能不太穩，請按下面的按鈕再試一次。</div>' +
+        '<button type="button" class="btn-big" id="reload">🔄 重新整理</button>');
+    } else {
+      h.push('<div class="desc"><b>這一團已結單</b>' + (p && p.closeLabel ? '（' + esc(p.closeLabel) + ' 截止）' : '') +
+        '\n想加訂請打電話問問看。\n下一團開團會在團購群組公告。</div>');
+    }
+    h.push('<a class="' + (st === 'error' ? 'btn-outline' : 'btn-big') + '" href="tel:' + esc(B.store.tel) + '">📞 打電話給直銷站 ' + esc(B.store.phone) + '</a>');
+    if (p && p.lineGroupUrl) h.push('<a class="btn-outline" href="' + esc(p.lineGroupUrl) + '" target="_blank" rel="noopener">回團購 LINE 群組</a>');
+    h.push('</div>');
+    h.push(otherGroupsCard(p ? p.periodId : '', '現在開團中的團購'));
+    h.push(contactCard());
+    app.innerHTML = '<div class="wrap">' + h.join('') + '</div>';
+    if ($('reload')) $('reload').addEventListener('click', function () { location.reload(); });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 填單頁 ---------- */
+  function renderForm() {
+    var p = B.period;
+    var h = [brandBar()];
+    setTitle(p.title);
+    if (B.preview) {
+      h.push('<div class="banner preview">👀 預覽中：這是客人會看到的頁面，按「提交」不會送出。</div>');
+    }
+    h.push(lineBanner());
+    var others = othersOf(p.periodId);
+    if (others.length && !B.preview) {
+      h.push('<a class="more" href="' + esc(pageBase()) + '" target="_top">還有 ' + others.length + ' 團正在開團，看全部 ›</a>');
+    }
+    if (p.headerImageUrl) h.push('<div class="hdr"><img src="' + esc(p.headerImageUrl) + '" alt=""></div>');
+    h.push('<div class="card title-card"><h1>' + esc(p.title) + '</h1><div class="desc">' + linkify(p.description) +
+      '</div><div class="req-note">* 表示必填問題</div></div>');
+    if (p.overview && p.overview.imageUrl) {
+      h.push('<div class="card sec-card"><div class="sec-title">' + esc(p.overview.title) + '</div></div>');
+      h.push('<div class="card img-card"><img src="' + esc(p.overview.imageUrl) + '" alt="' + esc(p.overview.title) + '"></div>');
+    }
+    p.items.forEach(function (it) {
+      h.push('<div class="card sec-card"><div class="sec-title">' + esc(it.title) + '</div>' +
+        (it.description ? '<div class="desc">' + linkify(it.description) + '</div>' : '') + '</div>');
+      if (it.imageUrl) {
+        h.push('<div class="card img-card"><img loading="lazy" src="' + esc(it.imageUrl) + '" alt="' + esc(it.imageTitle || it.title) + '"></div>');
+      }
+      it.lines.forEach(function (l) {
+        var opts = '<option value="">選擇</option>';
+        for (var n = 1; n <= l.max; n++) opts += '<option value="' + n + '">' + n + '</option>';
+        h.push('<div class="card q"><label class="q-title" for="q_' + l.key + '">' + esc(l.title) + '</label>' +
+          '<div class="sel"><select id="q_' + l.key + '" data-key="' + l.key + '" data-price="' + l.price + '">' + opts + '</select></div></div>');
+      });
+    });
+    h.push(textCard('name', '您的姓名', true, 'text', 'name'));
+    h.push(textCard('phone', '電話號碼', true, 'tel', 'tel'));
+    h.push(textCard('note', '員編/備註', false, 'text', 'off'));
+    (p.questions || []).forEach(function (q) { h.push(questionCard(q)); });
+    h.push('<div class="card" id="card_agree"><div class="q-title">' + esc(p.agreeTitle) + '<span class="req">*</span></div>' +
+      '<label class="chk"><input type="checkbox" id="f_agree"><span>' + esc(p.agreeOption) + '</span></label>' +
+      '<div class="err" id="err_agree">這是必填問題</div></div>');
+    h.push('<div class="err" id="err_items" style="margin:16px 4px 0;padding:0 12px"></div>');
+    h.push('<div class="sum" id="sum"></div>');
+    h.push('<div class="fail" id="fail"></div>');
+    h.push('<div class="actions"><button type="button" class="btn-submit" id="submit">提交</button></div>');
+    h.push('<div class="foot">' + esc(B.store.name) + '｜' + esc(B.store.phone) + '<br>結單：' + esc(p.closeLabel) + '</div>');
+    app.innerHTML = '<div class="wrap">' + h.join('') + '</div>';
+
+    Array.prototype.forEach.call(app.querySelectorAll('select[data-key]'), function (s) {
+      s.addEventListener('change', function () {
+        s.classList.toggle('picked', !!s.value);
+        updateSum();
+        clearErr('items');
+      });
+    });
+    ['name', 'phone', 'note'].forEach(function (k) {
+      $('f_' + k).addEventListener('input', function () { clearErr(k); });
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('[data-q]'), function (el) {
+      var qid = el.getAttribute('data-q');
+      el.addEventListener(el.tagName === 'SELECT' || el.type === 'radio' || el.type === 'checkbox' ? 'change' : 'input', function () { clearErr(qid); });
+    });
+    $('f_agree').addEventListener('change', function () { clearErr('agree'); });
+    $('submit').addEventListener('click', onSubmit);
+    updateSum();
+  }
+
+  function textCard(key, title, required, type, ac) {
+    return '<div class="card" id="card_' + key + '"><label class="q-title" for="f_' + key + '">' + esc(title) +
+      (required ? '<span class="req">*</span>' : '') + '</label>' +
+      '<input class="txt" id="f_' + key + '" type="' + type + '" autocomplete="' + ac + '" placeholder="您的回答"' +
+      (type === 'tel' ? ' inputmode="tel"' : '') + '>' +
+      '<div class="err" id="err_' + key + '"></div></div>';
+  }
+
+  /* 自訂題目：簡答、段落、單選、核取方塊、下拉 */
+  function questionCard(q) {
+    var h = '<div class="card" id="card_' + esc(q.id) + '"><div class="q-title">' + esc(q.title) +
+      (q.required ? '<span class="req">*</span>' : '') + '</div>';
+    if (q.help) h += '<div class="q-help">' + linkify(q.help) + '</div>';
+    var attr = ' data-q="' + esc(q.id) + '"';
+    if (q.type === 'paragraph') {
+      h += '<textarea class="txt area" rows="3" placeholder="您的回答"' + attr + '></textarea>';
+    } else if (q.type === 'select') {
+      h += '<div class="sel"><select' + attr + '><option value="">選擇</option>' +
+        q.choices.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('') + '</select></div>';
+    } else if (q.type === 'radio' || q.type === 'checkbox') {
+      h += '<div class="choices">' + q.choices.map(function (c) {
+        return '<label class="chk"><input type="' + q.type + '" name="q_' + esc(q.id) + '" value="' + esc(c) + '"' + attr + '><span>' + esc(c) + '</span></label>';
+      }).join('') + '</div>';
+    } else {
+      h += '<input class="txt" type="text" placeholder="您的回答"' + attr + '>';
+    }
+    return h + '<div class="err" id="err_' + esc(q.id) + '"></div></div>';
+  }
+  function collectAnswers() {
+    var out = {};
+    ((B.period && B.period.questions) || []).forEach(function (q) {
+      var els = Array.prototype.slice.call(app.querySelectorAll('[data-q="' + q.id + '"]'));
+      if (q.type === 'checkbox') {
+        out[q.id] = els.filter(function (e) { return e.checked; }).map(function (e) { return e.value; });
+      } else if (q.type === 'radio') {
+        var on = els.filter(function (e) { return e.checked; })[0];
+        out[q.id] = on ? on.value : '';
+      } else {
+        out[q.id] = els[0] ? els[0].value : '';
+      }
+    });
+    return out;
+  }
+
+  function selected() {
+    var out = [];
+    Array.prototype.forEach.call(app.querySelectorAll('select[data-key]'), function (s) {
+      if (s.value) out.push({ key: s.getAttribute('data-key'), qty: +s.value, price: +s.getAttribute('data-price') });
+    });
+    return out;
+  }
+  function updateSum() {
+    var sel = selected();
+    var el = $('sum');
+    if (!el) return;
+    if (!sel.length) { el.innerHTML = ''; return; }
+    var n = 0, t = 0;
+    sel.forEach(function (x) { n += x.qty; t += x.qty * x.price; });
+    el.innerHTML = '目前選了 <b>' + sel.length + '</b> 樣、共 <b>' + n + '</b> 份，合計 <b>' + money(t) + '</b>';
+  }
+  function showErr(k, msg) {
+    var e = $('err_' + k);
+    if (!e) return;
+    e.textContent = msg;
+    var card = $('card_' + k);
+    if (card) card.classList.add('has-err'); else e.classList.add('show');
+  }
+  function clearErr(k) {
+    var e = $('err_' + k);
+    if (!e) return;
+    var card = $('card_' + k);
+    if (card) card.classList.remove('has-err'); else e.classList.remove('show');
+  }
+  function firstErrorEl() {
+    var qids = ((B.period && B.period.questions) || []).map(function (q) { return q.id; });
+    var order = ['name', 'phone', 'note'].concat(qids, ['agree', 'items']);
+    for (var i = 0; i < order.length; i++) {
+      var card = $('card_' + order[i]);
+      if (card && card.classList.contains('has-err')) return card;
+      var e = $('err_' + order[i]);
+      if (e && e.classList.contains('show')) return e;
+    }
+    return null;
+  }
+  function showErrors(errs) {
+    Object.keys(errs || {}).forEach(function (k) { showErr(k, errs[k]); });
+    var el = firstErrorEl();
+    if (el) el.scrollIntoView({ block: 'center' });
+  }
+
+  function onSubmit() {
+    var qs = (B.period && B.period.questions) || [];
+    ['items', 'name', 'phone', 'note', 'agree'].concat(qs.map(function (q) { return q.id; })).forEach(clearErr);
+    $('fail').classList.remove('on');
+    if (B.preview) {
+      $('fail').textContent = '預覽中，不會真的送出。';
+      $('fail').classList.add('on');
+      return;
+    }
+    var sel = selected();
+    var payload = {
+      periodId: B.period.periodId,
+      qty: {},
+      name: $('f_name').value,
+      phone: $('f_phone').value,
+      note: $('f_note').value,
+      answers: collectAnswers(),
+      agree: $('f_agree').checked,
+      nonce: NONCE
+    };
+    sel.forEach(function (x) { payload.qty[x.key] = x.qty; });
+    var errs = {};
+    if (!sel.length) errs.items = '請至少選一個品項的數量';
+    if (!payload.name.trim()) errs.name = '這是必填問題';
+    var ph = normalizePhoneLite(payload.phone);
+    if (!payload.phone.trim()) errs.phone = '這是必填問題';
+    else if (!phoneOk(ph)) errs.phone = '電話號碼格式不對，請再檢查一次（手機是 09 開頭，共 10 碼）';
+    qs.forEach(function (q) {
+      var a = payload.answers[q.id];
+      if (q.required && (Array.isArray(a) ? !a.length : !String(a || '').trim())) errs[q.id] = '這是必填問題';
+    });
+    if (!payload.agree) errs.agree = '這是必填問題';
+    if (Object.keys(errs).length) { showErrors(errs); return; }
+
+    setBusy(true);
+    sendOrder(payload).then(function (res) {
+      setBusy(false);
+      if (res && res.ok) { renderReceipt(res); return; }
+      if (res && res.code === 'invalid') { showErrors(res.errors); return; }
+      if (res && res.code === 'closed') { renderClosed(/暫停/.test(res.message || '') ? 'paused' : 'closed'); return; }
+      showFail(res && res.message);
+    }, function () {
+      setBusy(false);
+      showFail();
+    });
+  }
+  /* 同一頁重送會帶同一個 nonce，伺服器只記一次，所以「沒反應再按一次」不會變成兩張單 */
+  function sendOrder(payload) {
+    if (GAS && window.google && google.script && google.script.run) {
+      return new Promise(function (resolve, reject) {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).submitOrder(payload);
+      });
+    }
+    return fetchJson(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ type: 'order', payload: payload })
+    }, 45000);
+  }
+  function fetchJson(url, opt, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, ms || 25000);
+      fetch(url, opt || {}).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (!done) { done = true; clearTimeout(timer); resolve(j); }
+      }).catch(function (e) {
+        if (!done) { done = true; clearTimeout(timer); reject(e); }
+      });
+    });
+  }
+  function setBusy(on) {
+    $('busy').classList.toggle('on', on);
+    var b = $('submit');
+    if (b) b.disabled = on;
+  }
+  function showFail(msg) {
+    var el = $('fail');
+    el.innerHTML = esc(msg || '送出沒有成功，請再按一次「提交」。') + '<br>一直不行的話，請打 ' + esc(B.store.phone) + '。';
+    el.classList.add('on');
+    el.scrollIntoView({ block: 'center' });
+  }
+
+  /* ---------- 收據頁 ---------- */
+  function renderReceipt(res) {
+    var r = res.receipt;
+    var cal = res.calendar || { icsUrl: '', buttons: [] };
+    var h = [];
+    h.push('<div class="card title-card ok"><h1>訂單已送出 ✅</h1>' +
+      '<div class="big-id">訂單編號 <b>' + esc(r.orderId) + '</b></div>' +
+      '<p class="lead">接下來請做兩件事：<br>① 把下面的收據存到手機<br>② 加入手機行事曆，到時候手機會提醒您取貨</p></div>');
+    h.push('<div class="card"><div class="step">① 存收據</div>' +
+      '<div class="rc-wrap"><img id="rcimg" alt="團購訂單收據"><div class="rc-wait" id="rcwait">收據產生中…</div></div>' +
+      '<button type="button" class="btn-big" id="save">📷 儲存收據圖片</button>' +
+      '<p class="hint">按了沒反應？請用手指<b>長按上面的收據圖</b>，再選「儲存圖片」或「加入照片」。</p></div>');
+    h.push(calendarCard(r, cal));
+    h.push('<div class="card"><div class="step">還要加購？</div><p class="info">再填一張新的訂單就可以，會拿到另一張收據。</p>' +
+      '<a class="btn-outline" href="' + esc(currentUrl()) + '" target="_top">這一團再填一張訂單</a></div>');
+    h.push(otherGroupsCard(r.periodId, '其他正在開團的團購'));
+    h.push(contactCard());
+    h.push(shareCard());
+    app.innerHTML = '<div class="wrap">' + brandBar() + h.join('') + '</div>';
+    window.scrollTo(0, 0);
+    $('save').addEventListener('click', saveReceipt);
+    $('shareMore').addEventListener('click', shareMore);
+    drawReceipt(r).then(function (cv) {
+      receiptCanvas = cv;
+      $('rcimg').src = cv.toDataURL('image/png');
+      $('rcwait').style.display = 'none';
+    }).catch(function () {
+      $('rcwait').textContent = '收據圖產生失敗，請直接用手機截圖這一頁。';
+    });
+  }
+
+  function tripLines(r) {
+    var h = '';
+    r.trips.forEach(function (t) {
+      h += '<div class="trip"><b>' + (r.trips.length > 1 ? '第 ' + t.no + ' 趟　' : '') + esc(t.dateLabel) + '取貨</b><br>' +
+        '<span style="color:#B23A2E">' + esc(t.limitText) + '</span><br>' +
+        t.items.map(function (i) { return esc(i.name) + ' ×' + i.qty; }).join('、') + '</div>';
+    });
+    if (r.unscheduled.length) {
+      h += '<div class="trip"><b>到貨日依群組公告</b><br>' + r.unscheduled.map(function (i) { return esc(i.name) + ' ×' + i.qty; }).join('、') + '</div>';
+    }
+    h += '<p class="bag">🛍️ 貼心小提醒：取貨時記得帶環保購物袋</p>';
+    return h;
+  }
+
+  function calendarCard(r, cal) {
+    var h = '<div class="card"><div class="step">② 加入手機行事曆</div>';
+    if (!r.trips.length) {
+      return h + '<p class="info">這次的品項到貨日要看團購群組公告，到貨後會在群組通知大家。這張訂單沒有行事曆可以加。</p>' + tripLines(r) + '</div>';
+    }
+    var dev = device();
+    h += '<p class="info">預計取貨日' + (r.trips.length > 1 ? '分 <b>' + r.trips.length + ' 趟</b>' : '') + '：</p>' + tripLines(r);
+    if (dev === 'ios') {
+      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '" target="_top">📅 加入 iPhone 行事曆</a>' +
+        '<p class="hint">按了以後，再按<b>「全部加入」</b>。手機會在<b>取貨前一晚 7 點</b>和<b>當天早上 8:30</b> 提醒您。</p>';
+    } else if (dev === 'android') {
+      cal.buttons.forEach(function (b) {
+        h += '<a class="btn-big" href="' + esc(b.android) + '" target="_top">📅 ' + esc(b.label) + '</a>';
+      });
+      h += '<p class="hint">' + (cal.buttons.length > 1 ? '每一趟各按一次。' : '') + '手機的日曆打開以後，按<b>「儲存」</b>就好。</p>';
+      cal.buttons.forEach(function (b) {
+        h += '<a class="small-link" href="' + esc(b.google) + '" target="_blank" rel="noopener">打不開？改用 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
+      });
+    } else {
+      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '" target="_top">📅 下載行事曆檔（.ics）</a>';
+      cal.buttons.forEach(function (b) {
+        h += '<a class="btn-outline" href="' + esc(b.google) + '" target="_blank" rel="noopener">加到 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
+      });
+    }
+    if (inLine()) {
+      h += '<p class="hint">在 LINE 裡面有時候加不進行事曆。如果沒反應，請先把收據存起來，照收據上的日期來取貨就好。</p>';
+    }
+    h += '<p class="hint">※ 日期是預計的，實際到貨以團購群組公告為準。</p></div>';
+    return h;
+  }
+
+  function contactCard() {
+    var s = B.store;
+    return '<div class="card"><div class="step">直銷站聯絡方式</div><p class="info">' +
+      esc(s.name) + '<br>📍 ' + esc(s.address) + '<br>⏰ ' + esc(s.hours) + '<br>☎️ <a href="tel:' + esc(s.tel) + '">' + esc(s.phone) +
+      '</a><br>💬 LINE ID：' + esc(s.lineId) + '</p></div>';
+  }
+
+  /* 分享團購連結給親朋好友：只分享這一團的網址，不帶任何訂單資料 */
+  function shareInfo() {
+    var p = B.period || {};
+    var url = withQuery(p.periodId ? groupUrl(p.periodId) : pageBase(), 'openExternalBrowser=1');
+    var text = '斗南鎮農會農民直銷站團購開團囉！\n' + (p.title || '') +
+      (p.closeLabel ? '\n結單：' + p.closeLabel : '') + '\n點這裡看商品、下單：\n' + url;
+    return { url: url, text: text, title: p.title || '斗南直銷站團購' };
+  }
+  function shareCard() {
+    var s = shareInfo();
+    return '<div class="card"><div class="step">好物分享給親朋好友</div>' +
+      '<p class="info">覺得這一團不錯，可以把團購連結傳給家人朋友，一起來買。只會分享團購連結，不會分享您的訂單。</p>' +
+      '<a class="btn-big btn-line" href="https://line.me/R/share?text=' + encodeURIComponent(s.text) + '" target="_blank" rel="noopener">💬 用 LINE 分享</a>' +
+      '<button type="button" class="btn-outline" id="shareMore">其他分享方式／複製連結</button>' +
+      '<div id="shareBox" style="display:none"><p class="hint">長按下面的連結就可以複製：</p>' +
+      '<input class="txt" id="shareUrl" readonly value="' + esc(s.url) + '"></div></div>';
+  }
+  function shareMore() {
+    var s = shareInfo();
+    if (navigator.share) {
+      navigator.share({ title: s.title, text: s.text }).catch(function (err) {
+        if (!err || err.name !== 'AbortError') showShareBox();
+      });
+      return;
+    }
+    showShareBox();
+  }
+  function showShareBox() {
+    $('shareBox').style.display = 'block';
+    var i = $('shareUrl');
+    i.focus();
+    i.select();
+    try { if (navigator.clipboard) navigator.clipboard.writeText(i.value).catch(function () {}); } catch (e) {}
+  }
+
+  function saveReceipt() {
+    if (!receiptCanvas) return;
+    var name = 'dounan-receipt.png';
+    var img = $('rcimg');
+    receiptCanvas.toBlob(function (blob) {
+      if (!blob) return;
+      var file = null;
+      try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: '團購訂單收據' }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          download(blob, name);
+        });
+        return;
+      }
+      download(blob, name);
+    }, 'image/png');
+    if (img) img.scrollIntoView({ block: 'center' });
+  }
+  function download(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.target = '_self';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+
+  /* ---------- 收據圖（canvas） ---------- */
+  function loadFonts(r) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var all = JSON.stringify(r) + '團購訂單收據農民直銷站取貨安排預計第趟最晚前合計單價姓名電話下單時間訂單編號依群組公告貼心小提醒時記得帶環保購物袋' +
+      '斗南鎮農會DouNanTownFarmersAssociation0123456789$,./-:（）・×※';
+    var jobs = [
+      document.fonts.load('500 40px "Noto Sans TC"', all),
+      document.fonts.load('700 40px "Noto Sans TC"', all),
+      document.fonts.load('900 60px "Noto Serif TC"', '團購訂單收據$0123456789,'),
+      document.fonts.load('500 40px "IBM Plex Mono"', '0123456789/-:'),
+      document.fonts.load('700 40px "IBM Plex Mono"', '0123456789/-:')
+    ];
+    return Promise.race([Promise.all(jobs), new Promise(function (res) { setTimeout(res, 6000); })]).catch(function () {});
+  }
+  function loadLogo() {
+    return new Promise(function (resolve) {
+      var texts = [];
+      var re = /<text x="([\d.]+)" y="([\d.]+)"[^>]*font-weight="(\d+)" font-size="([\d.]+)" fill="(#[0-9A-Fa-f]+)"(?: letter-spacing="(-?[\d.]+)")?>([^<]*)<\/text>/g;
+      var m;
+      while ((m = re.exec(LOGO_SVG))) {
+        texts.push({ x: +m[1], y: +m[2], w: m[3], size: +m[4], fill: m[5], ls: m[6] ? +m[6] : 0, text: m[7] });
+      }
+      var shape = LOGO_SVG.replace(/<g id="LOGO標準字">[\s\S]*?<\/g>/, '');
+      var img = new Image();
+      img.onload = function () { resolve({ img: img, texts: texts }); };
+      img.onerror = function () { resolve(null); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(shape);
+    });
+  }
+  function drawLogo(ctx, logo, x, y, h) {
+    var s = h / 71.7;
+    ctx.drawImage(logo.img, x, y, 247.3 * s, h);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.translate(-40.53, 0.08);
+    ctx.scale(1.02, 1.02);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    logo.texts.forEach(function (t) {
+      ctx.font = t.w + ' ' + t.size + 'px "Noto Sans TC"';
+      ctx.fillStyle = t.fill;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = t.ls + 'px';
+      ctx.fillText(t.text, t.x, t.y);
+    });
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.restore();
+  }
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 4; ctx.stroke(); }
+  }
+
+  function paintReceipt(ctx, r, logo, real, memo) {
+    var W = 1080, M = 40, P = 68, X0 = M + P, X1 = W - M - P, CW = X1 - X0;
+    var y = M + P, bi = 0;
+    function font(w, s, fam) { ctx.font = w + ' ' + s + 'px ' + fam; }
+    function split(t, maxW) {
+      var out = [];
+      String(t).split('\n').forEach(function (seg) {
+        var cur = '';
+        Array.from(seg).forEach(function (ch) {
+          var t2 = cur + ch;
+          if (cur && ctx.measureText(t2).width > maxW) { out.push(cur); cur = ch === ' ' ? '' : ch; } else cur = t2;
+        });
+        out.push(cur);
+      });
+      return out;
+    }
+    function text(t, o) {
+      font(o.w, o.s, o.fam);
+      var lh = Math.round(o.s * (o.lh || 1.5));
+      split(t, o.maxW || CW).forEach(function (L) {
+        if (real) {
+          ctx.fillStyle = o.color || C.ink;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(L, o.x != null ? o.x : X0, y + lh / 2);
+        }
+        y += lh;
+      });
+    }
+    function runs(list, lh) {
+      var x = X0;
+      list.forEach(function (rn) {
+        font(rn.w, rn.s, rn.fam);
+        if (real) {
+          ctx.fillStyle = rn.color || C.ink;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(rn.t, x, y + lh / 2);
+        }
+        x += ctx.measureText(rn.t).width;
+      });
+      y += lh;
+    }
+    function rule() {
+      y += 22;
+      if (real) {
+        ctx.strokeStyle = C.line;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([3, 11]);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(X0, y);
+        ctx.lineTo(X1, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      y += 30;
+    }
+    function boxStart(fill) {
+      var y0 = y;
+      if (real) roundRect(ctx, X0 - 28, y0, CW + 56, memo[bi++], 18, fill);
+      y += 24;
+      return y0;
+    }
+    function boxEnd(y0) {
+      y += 24;
+      if (!real) memo.push(y - y0);
+    }
+
+    if (real) {
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, W, ctx.canvas.height);
+      roundRect(ctx, M, M, W - 2 * M, ctx.canvas.height - 2 * M, 28, C.paper, C.frame);
+    }
+
+    // 精簡簽名：農會 LOGO＋農民直銷站
+    var lh = 92, lw = 247.3 * lh / 71.7;
+    if (logo) {
+      if (real) drawLogo(ctx, logo, X0, y, lh);
+      font(700, 44, F.sans);
+      if (real) { ctx.fillStyle = C.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText('農民直銷站', X0 + lw + 20, y + lh / 2 + 2); }
+      y += lh + 36;
+    } else {
+      text('斗南鎮農會　農民直銷站', { w: 700, s: 44, fam: F.sans });
+      y += 20;
+    }
+
+    text('團購訂單收據', { w: 900, s: 76, fam: F.serif, lh: 1.25 });
+    text(r.periodTitle, { w: 500, s: 36, fam: F.sans, color: C.soft });
+    y += 16;
+
+    var b1 = boxStart(C.bg);
+    runs([{ t: '訂單編號　', w: 500, s: 36, fam: F.sans, color: C.soft }, { t: r.orderId, w: 700, s: 64, fam: F.mono }], 84);
+    runs([{ t: '下單時間　', w: 500, s: 32, fam: F.sans, color: C.soft }, { t: r.createdAt, w: 500, s: 34, fam: F.mono, color: C.soft }], 50);
+    boxEnd(b1);
+    y += 18;
+    text('姓名　' + r.name, { w: 500, s: 40, fam: F.sans });
+    runs([{ t: '電話　', w: 500, s: 40, fam: F.sans }, { t: r.phoneMasked, w: 500, s: 40, fam: F.mono }], 60);
+
+    rule();
+    text('訂購內容', { w: 700, s: 42, fam: F.sans, lh: 1.6 });
+    r.items.forEach(function (it) {
+      var y0 = y;
+      text(it.name + '　×' + it.qty, { w: 500, s: 40, fam: F.sans, maxW: CW - 230, lh: 1.42 });
+      text('單價 ' + money(it.price), { w: 500, s: 30, fam: F.sans, color: C.soft, lh: 1.4 });
+      if (real) {
+        font(900, 46, F.serif);
+        ctx.fillStyle = C.price;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(money(it.subtotal), X1, y0 + 29);
+        ctx.textAlign = 'left';
+      }
+      y += 14;
+    });
+    rule();
+    var yt = y;
+    font(900, 84, F.serif);
+    if (real) {
+      ctx.fillStyle = C.price;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(money(r.total), X1, yt + 50);
+      font(700, 46, F.sans);
+      ctx.fillStyle = C.ink;
+      ctx.textAlign = 'left';
+      ctx.fillText('合計', X0, yt + 54);
+    }
+    y += 104;
+    rule();
+
+    text('取貨安排（預計）', { w: 700, s: 42, fam: F.sans, lh: 1.6 });
+    r.trips.forEach(function (t) {
+      var b = boxStart(C.bg);
+      var head = [];
+      if (r.trips.length > 1) head.push({ t: '第 ' + t.no + ' 趟　', w: 700, s: 42, fam: F.sans });
+      head.push({ t: t.md, w: 700, s: 52, fam: F.mono });
+      head.push({ t: '（' + t.wd + '）取貨', w: 700, s: 42, fam: F.sans });
+      runs(head, 72);
+      text(t.limitText, { w: 700, s: 34, fam: F.sans, color: C.price, lh: 1.5 });
+      y += 6;
+      t.items.forEach(function (i) { text('・' + i.name + ' ×' + i.qty, { w: 500, s: 36, fam: F.sans, lh: 1.45 }); });
+      boxEnd(b);
+      y += 18;
+    });
+    if (r.unscheduled.length) {
+      var b2 = boxStart(C.bg);
+      text('到貨日依群組公告', { w: 700, s: 40, fam: F.sans, lh: 1.6 });
+      r.unscheduled.forEach(function (i) { text('・' + i.name + ' ×' + i.qty, { w: 500, s: 36, fam: F.sans, lh: 1.45 }); });
+      boxEnd(b2);
+      y += 18;
+    }
+    text('貼心小提醒：取貨時記得帶環保購物袋', { w: 700, s: 36, fam: F.sans, color: C.green, lh: 1.6 });
+    text('※ 日期是預計的。實際到貨以團購群組公告為準，出門前先看公告或打電話確認。到貨後 3 天內請到店取貨。',
+      { w: 500, s: 32, fam: F.sans, color: C.soft, lh: 1.6 });
+
+    rule();
+    var s = r.store;
+    text(s.name, { w: 700, s: 38, fam: F.sans, lh: 1.55 });
+    text(s.address, { w: 500, s: 32, fam: F.sans, lh: 1.55 });
+    text(s.hours, { w: 500, s: 32, fam: F.sans, lh: 1.55 });
+    runs([{ t: '電話 ', w: 500, s: 32, fam: F.sans }, { t: s.phone, w: 700, s: 34, fam: F.mono },
+      { t: '　LINE ID ', w: 500, s: 32, fam: F.sans, color: C.green }, { t: s.lineId, w: 700, s: 34, fam: F.mono, color: C.green }], 52);
+    return y + P + M - 10;
+  }
+
+  function drawReceipt(r) {
+    return loadFonts(r).then(loadLogo).then(function (logo) {
+      var memo = [];
+      var probe = document.createElement('canvas');
+      probe.width = 1080;
+      probe.height = 10;
+      var H = Math.ceil(paintReceipt(probe.getContext('2d'), r, logo, false, memo));
+      var cv = document.createElement('canvas');
+      cv.width = 1080;
+      cv.height = H;
+      paintReceipt(cv.getContext('2d'), r, logo, true, memo);
+      return cv;
+    });
+  }
+
+  /* ---------- 開始 ---------- */
+  function start() {
+    clockSkew = (Number(B.serverNow) || Date.now()) - Date.now();
+    if (B.state === 'open' && B.period) renderForm();
+    else if (B.state === 'list') renderList();
+    else renderClosed();
+  }
+  function bootParams() {
+    var q = new URLSearchParams(location.search);
+    var out = ['api=boot'];
+    ['g', 'preview', 'exp', 'sig'].forEach(function (k) {
+      var v = q.get(k);
+      if (v) out.push(k + '=' + encodeURIComponent(v));
+    });
+    return out.join('&');
+  }
+  if (GAS) { start(); return; }
+  renderLoading();
+  var bootUrl = withQuery(API, bootParams());
+  // Apps Script 偶爾第一次比較慢或失敗，自動再試一次
+  fetchJson(bootUrl, null, 25000).catch(function () {
+    return fetchJson(bootUrl, null, 25000);
+  }).then(function (res) {
+    B = res || {};
+    if (!B.store) throw new Error('bad boot');
+    start();
+  }).catch(function () {
+    B = { state: 'error', store: FALLBACK_STORE, groups: [], period: null };
+    renderClosed('error');
+  });
+})();
+</script>
+</body>
+</html>
