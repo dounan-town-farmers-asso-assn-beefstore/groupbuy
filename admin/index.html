@@ -192,12 +192,6 @@ var DEFAULT_LINE_GROUP = {
 function isLinkUrl(u) { return /^https:\/\/[^\s"'<>]+$/.test(String(u || '')); }
 var CANCEL_MARK = '取消';
 var BAG_REMINDER = '貼心小提醒：取貨時記得帶環保購物袋';
-/* 貨運都是中午過後才到店（2026/12/01 使用者要求）：收據取貨區、收據圖、行事曆內容與提醒都放這一句 */
-var ARRIVAL_NOTE = '貨運到貨時間為中午過後，建議下午再來取貨';
-/* 電話格式不對時的說明（客人頁與伺服器共用；換行在客人頁照樣顯示） */
-var PHONE_ERROR = '電話號碼格式不對，請照下面的範例填寫：\n' +
-  '手機：0912-345-678 或 0912345678\n' +
-  '市內電話：05-5971234、055971234 或 5971234（區碼可加可不加）';
 var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 var TPE_OFFSET_MS = 8 * 3600 * 1000;
 
@@ -673,25 +667,19 @@ function checkPeriodData(data) {
 
 /* ---------- 訂單檢查 ---------- */
 
-/** 全形數字轉半形；拿掉空白、各種橫線、括號、點；+886（後面可多一個 0）開頭換回 0 */
 function normalizePhone(s) {
   return String(s || '')
     .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
-    .replace(/[\s\-‐‑‒–—―－−ー_.．()（）]/g, '')
-    .replace(/^[+＋]?8860?(?=\d{8,9}$)/, '0');
+    .replace(/[\s\-－—–()（）.]/g, '')
+    .replace(/^\+?886/, '0');
 }
-/**
- * 接受：手機 09 開頭 10 碼；市內電話含區碼（0 開頭 9～10 碼，例 055971234、0223456789）；
- * 市內電話不含區碼（2～9 開頭 6～8 碼，例 5971234）；直銷站叫貨 777。
- */
 function isValidPhone(p) {
-  return /^09\d{8}$/.test(p) || /^0[2-8]\d{7,8}$/.test(p) || /^[2-9]\d{5,7}$/.test(p) || p === INTERNAL_PHONE;
+  return /^09\d{8}$/.test(p) || /^0[2-8]\d{7,8}$/.test(p) || p === INTERNAL_PHONE;
 }
 function maskPhone(p) {
   if (p === INTERNAL_PHONE) return p;
   if (/^09\d{8}$/.test(p)) return p.slice(0, 4) + '-***-' + p.slice(-3);
-  if (/^0/.test(p)) return p.slice(0, 2) + '-***-' + p.slice(-3);
-  return '***-' + p.slice(-3);
+  return p.slice(0, 2) + '-***-' + p.slice(-3);
 }
 
 /**
@@ -752,7 +740,7 @@ function validateOrder(data, payload) {
   var phoneRaw = String(payload.phone || '').trim();
   var phone = normalizePhone(phoneRaw);
   if (!phoneRaw) errors.phone = '這是必填問題';
-  else if (!isValidPhone(phone)) errors.phone = PHONE_ERROR;
+  else if (!isValidPhone(phone)) errors.phone = '電話號碼格式不對，請再檢查一次（手機是 09 開頭，共 10 碼）';
   var note = String(payload.note || '').trim();
   if (note.length > 100) errors.note = '備註太長了，請縮短一點';
   if (payload.agree !== true) errors.agree = '請勾選「' + AGREE_OPTION + '」';
@@ -1011,13 +999,11 @@ function buildStatsValues(columns, data, periodId, orderSheetName) {
 function tripEvents(receipt) {
   var n = receipt.trips.length;
   return receipt.trips.map(function (tr) {
-    // iPhone、Google 日曆的提醒通知只顯示標題，所以「建議下午」放進標題
-    var title = '斗南直銷站 團購取貨（預計）' + (n > 1 ? '第 ' + tr.no + ' 趟' : '') + '，建議下午再來';
+    var title = '斗南直銷站 團購取貨（預計）' + (n > 1 ? '第 ' + tr.no + ' 趟' : '');
     var lines = ['訂單編號：' + receipt.orderId, '這一趟取貨品項：']
       .concat(tr.items.map(function (i) { return '・' + i.name + ' ×' + i.qty; }))
       .concat([
         tr.limitText,
-        ARRIVAL_NOTE,
         BAG_REMINDER,
         '',
         '※ 日期是預計的。實際到貨以團購群組公告為準，出門前先看公告或打 ' + STORE.phone + ' 確認。',
@@ -1087,12 +1073,12 @@ function buildIcs(orderId, events, nowMs) {
       'DESCRIPTION:' + icsEscape_(ev.description),
       'BEGIN:VALARM',
       'ACTION:DISPLAY',
-      'DESCRIPTION:' + icsEscape_('明天可以到直銷站取貨（預計）。' + ARRIVAL_NOTE + '。記得帶環保購物袋，出門前先看群組公告'),
+      'DESCRIPTION:' + icsEscape_('明天可以到直銷站取貨（預計），記得帶環保購物袋，出門前先看群組公告'),
       'TRIGGER:-PT14H',
       'END:VALARM',
       'BEGIN:VALARM',
       'ACTION:DISPLAY',
-      'DESCRIPTION:' + icsEscape_('今天可以到直銷站取貨（預計）。' + ARRIVAL_NOTE + '。記得帶環保購物袋'),
+      'DESCRIPTION:' + icsEscape_('今天可以到直銷站取貨（預計），記得帶環保購物袋'),
       'TRIGGER:-PT30M',
       'END:VALARM',
       'END:VEVENT'
