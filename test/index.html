@@ -1261,6 +1261,47 @@ if (typeof module !== 'undefined') {
   }
   function phoneOk(p) { return /^09\d{8}$/.test(p) || /^0[2-8]\d{7,8}$/.test(p) || p === '777'; }
 
+  /* ---------- 流量統計（GA4，經 GTM；只有正式客人頁會載入，見 dev/build.mjs） ----------
+   * 只送「做了什麼」：團購編號、品項、數量、金額、訂單編號、出錯的欄位名稱。
+   * 絕對不送姓名、電話、員編/備註、自訂題目的答案。直銷站叫貨（電話 777）不算成交。 */
+  var TRACK_ON = !GAS && typeof window.gtag === 'function';
+  function track(name, params) {
+    params = params || {};
+    if (window.__TRACK_LOG) window.__TRACK_LOG.push([name, params]); // 本機預覽用來檢查
+    if (!TRACK_ON) return;
+    try { window.gtag('event', name, params); } catch (e) {}
+  }
+  /** 連結、按鈕加上 data-ev（事件名稱）、data-evp（參數 JSON），點了就記一筆 */
+  function evAttr(name, params) {
+    return ' data-ev="' + esc(name) + '"' + (params ? ' data-evp="' + esc(JSON.stringify(params)) + '"' : '');
+  }
+  app.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-ev],a[href^="tel:"]') : null;
+    if (!el) return;
+    if (!el.hasAttribute('data-ev')) { track('contact_click', { method: 'phone', group_id: gid() }); return; }
+    var p = {};
+    try { p = JSON.parse(el.getAttribute('data-evp') || '{}'); } catch (err) {}
+    track(el.getAttribute('data-ev'), p);
+  }, true);
+  function gid() { return (B && B.period && B.period.periodId) || ''; }
+  /** GA4 電子商務的商品格式：一個數量欄（單品或口味）＝一個商品 */
+  function gaItem(line, qty, idx) {
+    var p = B.period || {};
+    var it = { item_id: p.periodId + '_' + line.key, item_name: line.title, price: Number(line.price) || 0,
+      item_list_id: p.periodId, item_list_name: p.title, item_category: line.itemTitle || '' };
+    if (qty) it.quantity = qty;
+    if (idx != null) it.index = idx;
+    return it;
+  }
+  function lineOf(key) {
+    var found = null;
+    ((B.period && B.period.items) || []).forEach(function (it) {
+      it.lines.forEach(function (l) { if (l.key === key) found = { key: l.key, title: l.title, price: l.price, itemTitle: it.title }; });
+    });
+    return found;
+  }
+  function analyticsNote() { return TRACK_ON ? '<br>本網頁使用 Google Analytics 統計瀏覽人次與使用情形（會使用 Cookie）。' : ''; }
+
   /* ---------- 農會 LOGO 抬頭 ---------- */
   function brandBar() {
     var inner = '<div class="brand">' + LOGO_SVG + '<span class="bname">農民直銷站</span></div>';
@@ -1283,7 +1324,7 @@ if (typeof module !== 'undefined') {
   /* ---------- 開團列表（兩團以上） ---------- */
   function groupCard(g) {
     var thumbs = (g.thumbs || []).slice(0, 3);
-    return '<a class="gcard" href="' + esc(groupUrl(g.periodId)) + '" target="_top">' +
+    return '<a class="gcard" href="' + esc(groupUrl(g.periodId)) + '" target="_top"' + evAttr('select_group', { group_id: g.periodId, from: 'list' }) + '>' +
       (g.headerImageUrl ? '<img class="gimg" loading="lazy" src="' + esc(g.headerImageUrl) + '" alt="">' : '') +
       '<div class="gbody"><div class="gtitle">' + esc(g.title) + '</div>' +
       '<div class="gmeta">結單：<b>' + esc(g.closeLabel) + '</b>' + closeTag(g.closeAt) + '</div>' +
@@ -1299,9 +1340,10 @@ if (typeof module !== 'undefined') {
       '點進去選數量、填姓名電話就完成，送出後馬上拿到收據。\n每一團分開下單、分開拿收據。</div></div>');
     gs.forEach(function (g) { h.push(groupCard(g)); });
     h.push(contactCard());
-    h.push('<div class="foot">' + esc(B.store.name) + '｜' + esc(B.store.address) + '</div>');
+    h.push('<div class="foot">' + esc(B.store.name) + '｜' + esc(B.store.address) + analyticsNote() + '</div>');
     app.innerHTML = '<div class="wrap">' + h.join('') + '</div>';
     window.scrollTo(0, 0);
+    track('view_group_list', { group_count: gs.length });
   }
 
   /* 結單頁、收據頁下方的「其他開團中」 */
@@ -1310,7 +1352,7 @@ if (typeof module !== 'undefined') {
     if (!gs.length || B.preview) return '';
     return '<div class="card"><div class="step">' + esc(heading) + '</div>' + gs.map(function (g) {
       var img = g.thumbs && g.thumbs[0] ? g.thumbs[0] : g.headerImageUrl;
-      return '<a class="grow" href="' + esc(groupUrl(g.periodId)) + '" target="_top">' +
+      return '<a class="grow" href="' + esc(groupUrl(g.periodId)) + '" target="_top"' + evAttr('select_group', { group_id: g.periodId, from: 'others' }) + '>' +
         (img ? '<img loading="lazy" src="' + esc(img) + '" alt="">' : '') +
         '<div class="gt"><b>' + esc(g.title) + '</b><br><span>結單 ' + esc(g.closeLabel) + '</span>' + closeTag(g.closeAt) + '</div>' +
         '<span class="arr">›</span></a>';
@@ -1318,7 +1360,7 @@ if (typeof module !== 'undefined') {
   }
 
   /* ---------- 結單／暫停／還沒開始／找不到 ---------- */
-  function renderClosed(state) {
+  function renderClosed(state, fromSubmit) {
     var st = state || B.state;
     var p = B.period;
     var h = [brandBar()];
@@ -1344,13 +1386,15 @@ if (typeof module !== 'undefined') {
         '\n想加訂請打電話問問看。\n下一團開團會在團購群組公告。</div>');
     }
     h.push('<a class="' + (st === 'error' ? 'btn-outline' : 'btn-big') + '" href="tel:' + esc(B.store.tel) + '">📞 打電話給直銷站 ' + esc(B.store.phone) + '</a>');
-    if (p && p.lineGroupUrl) h.push('<a class="btn-outline" href="' + esc(p.lineGroupUrl) + '" target="_blank" rel="noopener">回團購 LINE 群組</a>');
+    if (p && p.lineGroupUrl) h.push('<a class="btn-outline" href="' + esc(p.lineGroupUrl) + '" target="_blank" rel="noopener"' + evAttr('contact_click', { method: 'line_group', group_id: p.periodId }) + '>回團購 LINE 群組</a>');
     h.push('</div>');
     h.push(otherGroupsCard(p ? p.periodId : '', '現在開團中的團購'));
     h.push(contactCard());
     app.innerHTML = '<div class="wrap">' + h.join('') + '</div>';
     if ($('reload')) $('reload').addEventListener('click', function () { location.reload(); });
     window.scrollTo(0, 0);
+    // 結單後還有多少人點進來、載入失敗幾次：看需求和穩定度
+    if (!B.preview && !fromSubmit) track('group_unavailable', { group_id: p ? p.periodId : '', group_state: B.previewError ? 'preview_error' : st, other_open_groups: othersOf(p ? p.periodId : '').length });
   }
 
   /* ---------- 填單頁 ---------- */
@@ -1364,7 +1408,7 @@ if (typeof module !== 'undefined') {
     h.push(lineBanner());
     var others = othersOf(p.periodId);
     if (others.length && !B.preview) {
-      h.push('<a class="more" href="' + esc(pageBase()) + '" target="_top">還有 ' + others.length + ' 團正在開團，看全部 ›</a>');
+      h.push('<a class="more" href="' + esc(pageBase()) + '" target="_top"' + evAttr('select_group', { group_id: '', from: 'more_link' }) + '>還有 ' + others.length + ' 團正在開團，看全部 ›</a>');
     }
     if (p.headerImageUrl) h.push('<div class="hdr"><img src="' + esc(p.headerImageUrl) + '" alt=""></div>');
     h.push('<div class="card title-card"><h1>' + esc(p.title) + '</h1>' +
@@ -1405,14 +1449,20 @@ if (typeof module !== 'undefined') {
     h.push('<div class="sum" id="sum"></div>');
     h.push('<div class="fail" id="fail"></div>');
     h.push('<div class="actions"><button type="button" class="btn-submit" id="submit">提交</button></div>');
-    h.push('<div class="foot">' + esc(B.store.name) + '｜' + esc(B.store.phone) + '<br>結單：' + esc(p.closeLabel) + '</div>');
+    h.push('<div class="foot">' + esc(B.store.name) + '｜' + esc(B.store.phone) + '<br>結單：' + esc(p.closeLabel) + analyticsNote() + '</div>');
     app.innerHTML = '<div class="wrap">' + h.join('') + '</div>';
 
     Array.prototype.forEach.call(app.querySelectorAll('select[data-key]'), function (s) {
+      var prev = 0;
       s.addEventListener('change', function () {
         s.classList.toggle('picked', !!s.value);
         updateSum();
         clearErr('items');
+        // 加購物車／移出：只記這次增減的數量
+        var now = +s.value || 0, d = now - prev, line = lineOf(s.getAttribute('data-key'));
+        prev = now;
+        if (!d || !line || B.preview) return;
+        track(d > 0 ? 'add_to_cart' : 'remove_from_cart', { currency: 'TWD', value: Math.abs(d) * line.price, group_id: p.periodId, items: [gaItem(line, Math.abs(d))] });
       });
     });
     ['name', 'phone', 'note'].forEach(function (k) {
@@ -1426,6 +1476,11 @@ if (typeof module !== 'undefined') {
     $('f_privacy').addEventListener('change', function () { clearErr('privacy'); });
     $('submit').addEventListener('click', onSubmit);
     updateSum();
+    if (!B.preview) {
+      var all = [];
+      p.items.forEach(function (it) { it.lines.forEach(function (l) { all.push(gaItem({ key: l.key, title: l.title, price: l.price, itemTitle: it.title }, 0, all.length)); }); });
+      track('view_item_list', { item_list_id: p.periodId, item_list_name: p.title, group_id: p.periodId, items: all });
+    }
   }
 
   function textCard(key, title, required, type, ac) {
@@ -1552,20 +1607,56 @@ if (typeof module !== 'undefined') {
     });
     if (!payload.agree) errs.agree = '這是必填問題';
     if (!payload.privacy) errs.privacy = '要勾選同意，才能送出訂單';
-    if (Object.keys(errs).length) { showErrors(errs); return; }
+
+    // 統計：第一次按「提交」算開始結帳；卡在哪一題只記欄位名稱，不記填的內容
+    var pid = B.period.periodId;
+    var gaItems = [], value = 0;
+    sel.forEach(function (x) {
+      var line = lineOf(x.key);
+      if (line) { gaItems.push(gaItem(line, x.qty)); value += x.qty * line.price; }
+    });
+    var staffOrder = ph === '777';
+    if (!submitTracked && sel.length && !staffOrder) {
+      submitTracked = true;
+      track('begin_checkout', { currency: 'TWD', value: value, group_id: pid, items: gaItems });
+    }
+    if (Object.keys(errs).length) {
+      track('form_error', { group_id: pid, error_fields: Object.keys(errs).join(','), source: 'page' });
+      showErrors(errs);
+      return;
+    }
 
     setBusy(true);
     sendOrder(payload).then(function (res) {
       setBusy(false);
-      if (res && res.ok) { renderReceipt(res); return; }
-      if (res && res.code === 'invalid') { showErrors(res.errors); return; }
-      if (res && res.code === 'closed') { renderClosed(/暫停/.test(res.message || '') ? 'paused' : 'closed'); return; }
+      if (res && res.ok) {
+        // 直銷站叫貨（電話 777）不算客人成交
+        if (!staffOrder) {
+          track('purchase', { transaction_id: res.receipt.orderId, currency: 'TWD', value: Number(res.receipt.total) || value, group_id: pid, items: gaItems });
+        }
+        renderReceipt(res);
+        return;
+      }
+      if (res && res.code === 'invalid') {
+        track('form_error', { group_id: pid, error_fields: Object.keys(res.errors || {}).join(','), source: 'server' });
+        showErrors(res.errors);
+        return;
+      }
+      if (res && res.code === 'closed') {
+        var st = /暫停/.test(res.message || '') ? 'paused' : 'closed';
+        track('order_failed', { group_id: pid, reason: st });
+        renderClosed(st, true);
+        return;
+      }
+      track('order_failed', { group_id: pid, reason: 'server' });
       showFail(res && res.message);
     }, function () {
       setBusy(false);
+      track('order_failed', { group_id: pid, reason: 'network' });
       showFail();
     });
   }
+  var submitTracked = false;
   /* 同一頁重送會帶同一個 nonce，伺服器只記一次，所以「沒反應再按一次」不會變成兩張單 */
   function sendOrder(payload) {
     if (GAS && window.google && google.script && google.script.run) {
@@ -1656,16 +1747,16 @@ if (typeof module !== 'undefined') {
       // LINE 內建瀏覽器存不了圖片、加不了行事曆：把這張收據帶到手機瀏覽器（收據資料放在網址 # 後面，不會送到任何伺服器）
       h.push('<div class="card" style="border:2px solid var(--accent)"><div class="step">📱 在 LINE 裡面存不了收據圖片</div>' +
         '<p class="info">請按下面的按鈕，用手機的瀏覽器打開<b>這張收據</b>，在那邊就能存圖片、加行事曆。訂單已經送出了，不用再填一次。</p>' +
-        '<a class="btn-big" href="' + esc(handoffUrl(res)) + '" target="_top">用手機瀏覽器打開收據</a>' +
+        '<a class="btn-big" href="' + esc(handoffUrl(res)) + '" target="_top"' + evAttr('open_receipt_in_browser', { group_id: r.periodId }) + '>用手機瀏覽器打開收據</a>' +
         '<p class="hint">打不開的話，也可以直接把這一頁<b>截圖</b>存起來。</p></div>');
     }
     h.push('<div class="card"><div class="step">① 存收據</div>' +
       '<div class="rc-wrap"><img id="rcimg" alt="團購訂單收據"><div class="rc-wait" id="rcwait">收據產生中…</div></div>' +
-      '<button type="button" class="btn-big" id="save">📷 儲存收據圖片</button>' +
+      '<button type="button" class="btn-big" id="save"' + evAttr('save_receipt', { group_id: r.periodId }) + '>📷 儲存收據圖片</button>' +
       '<p class="hint">按了沒反應？請用手指<b>長按上面的收據圖</b>，再選「儲存圖片」或「加入照片」。</p></div>');
     h.push(calendarCard(r, cal));
     h.push('<div class="card"><div class="step">還要加購？</div><p class="info">再填一張新的訂單就可以，會拿到另一張收據。</p>' +
-      '<a class="btn-outline" href="' + esc(currentUrl()) + '" target="_top">這一團再填一張訂單</a></div>');
+      '<a class="btn-outline" href="' + esc(currentUrl()) + '" target="_top"' + evAttr('reorder_click', { group_id: r.periodId }) + '>這一團再填一張訂單</a></div>');
     h.push(otherGroupsCard(r.periodId, '其他正在開團的團購'));
     h.push(contactCard());
     h.push(shareCard());
@@ -1733,25 +1824,26 @@ if (typeof module !== 'undefined') {
     var dev = device();
     var local = localIcsUrl(r);
     var icsAttr = local ? ' data-ics="' + esc(local) + '"' : '';
+    function calEv(method) { return evAttr('add_to_calendar', { group_id: r.periodId, method: method, trips: r.trips.length }); }
     h += '<p class="info">預計取貨日' + (r.trips.length > 1 ? '分 <b>' + r.trips.length + ' 趟</b>' : '') + '：</p>' + tripLines(r);
     if (dev === 'ios') {
-      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '"' + icsAttr + ' target="_top">📅 加入 iPhone 行事曆</a>' +
+      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '"' + icsAttr + calEv('ios_ics') + ' target="_top">📅 加入 iPhone 行事曆</a>' +
         '<p class="hint">按了以後，再按<b>「全部加入」</b>。手機會在<b>取貨前一晚 7 點</b>和<b>當天早上 8:30</b> 提醒您。</p>';
       cal.buttons.forEach(function (b) {
-        h += '<a class="small-link" href="' + esc(b.google) + '" target="_blank" rel="noopener">加不進去？改用 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
+        h += '<a class="small-link" href="' + esc(b.google) + '" target="_blank" rel="noopener"' + calEv('google') + '>加不進去？改用 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
       });
     } else if (dev === 'android') {
       cal.buttons.forEach(function (b) {
-        h += '<a class="btn-big" href="' + esc(b.android) + '" target="_top">📅 ' + esc(b.label) + '</a>';
+        h += '<a class="btn-big" href="' + esc(b.android) + '" target="_top"' + calEv('android') + '>📅 ' + esc(b.label) + '</a>';
       });
       h += '<p class="hint">' + (cal.buttons.length > 1 ? '每一趟各按一次。' : '') + '手機的日曆打開以後，按<b>「儲存」</b>就好。</p>';
       cal.buttons.forEach(function (b) {
-        h += '<a class="small-link" href="' + esc(b.google) + '" target="_blank" rel="noopener">打不開？改用 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
+        h += '<a class="small-link" href="' + esc(b.google) + '" target="_blank" rel="noopener"' + calEv('google') + '>打不開？改用 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
       });
     } else {
-      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '"' + icsAttr + ' target="_top">📅 下載行事曆檔（.ics）</a>';
+      h += '<a class="btn-big" href="' + esc(cal.icsUrl) + '"' + icsAttr + calEv('ics') + ' target="_top">📅 下載行事曆檔（.ics）</a>';
       cal.buttons.forEach(function (b) {
-        h += '<a class="btn-outline" href="' + esc(b.google) + '" target="_blank" rel="noopener">加到 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
+        h += '<a class="btn-outline" href="' + esc(b.google) + '" target="_blank" rel="noopener"' + calEv('google') + '>加到 Google 日曆' + (cal.buttons.length > 1 ? '（第 ' + b.no + ' 趟）' : '') + '</a>';
       });
     }
     if (inLine()) {
@@ -1780,8 +1872,10 @@ if (typeof module !== 'undefined') {
     var s = shareInfo();
     return '<div class="card"><div class="step">好物分享給親朋好友</div>' +
       '<p class="info">覺得這一團不錯，可以把團購連結傳給家人朋友，一起來買。只會分享團購連結，不會分享您的訂單。</p>' +
-      '<a class="btn-big btn-line" href="https://line.me/R/share?text=' + encodeURIComponent(s.text) + '" target="_blank" rel="noopener">💬 用 LINE 分享</a>' +
-      '<button type="button" class="btn-outline" id="shareMore">其他分享方式／複製連結</button>' +
+      '<a class="btn-big btn-line" href="https://line.me/R/share?text=' + encodeURIComponent(s.text) + '" target="_blank" rel="noopener"' +
+      evAttr('share', { method: 'line', content_type: 'group', item_id: (B.period && B.period.periodId) || '', group_id: (B.period && B.period.periodId) || '' }) + '>💬 用 LINE 分享</a>' +
+      '<button type="button" class="btn-outline" id="shareMore"' +
+      evAttr('share', { method: navigator.share ? 'share_sheet' : 'copy_link', content_type: 'group', item_id: (B.period && B.period.periodId) || '', group_id: (B.period && B.period.periodId) || '' }) + '>其他分享方式／複製連結</button>' +
       '<div id="shareBox" style="display:none"><p class="hint">長按下面的連結就可以複製：</p>' +
       '<input class="txt" id="shareUrl" readonly value="' + esc(s.url) + '"></div></div>';
   }
@@ -2116,6 +2210,8 @@ if (typeof module !== 'undefined') {
   if (handed) {
     B = { state: 'receipt', handoff: true, store: FALLBACK_STORE, groups: [], period: handed.p || null, serverNow: Date.now() };
     renderReceipt({ receipt: handed.r, calendar: handed.c });
+    // LINE 帶過來的收據有沒有成功打開（網址 # 後面不會送出去，見 dev/build.mjs）
+    track('receipt_handoff_view', { group_id: handed.r.periodId || '' });
     return;
   }
 
