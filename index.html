@@ -17,7 +17,7 @@
   if (/[?&]preview=/.test(location.search)) return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
-  gtag('set', { page_location: location.href.split('#')[0], in_line: /\bLine\//i.test(navigator.userAgent) ? 'yes' : 'no' });
+  gtag('set', { page_location: location.href.split('#')[0] });
   gtag('js', new Date());
   var s = document.createElement('script');
   s.async = true;
@@ -1281,6 +1281,7 @@ if (typeof module !== 'undefined') {
   var TRACK_ON = !GAS && typeof window.gtag === 'function';
   function track(name, params) {
     params = params || {};
+    params.in_line = inLine() ? 'yes' : 'no'; // 在 LINE 內建瀏覽器裡（gtag set 的自訂欄位不會帶進事件，2026/12/01 實測）
     if (window.__TRACK_LOG) window.__TRACK_LOG.push([name, params]); // 本機預覽用來檢查
     if (!TRACK_ON) return;
     try { window.gtag('event', name, params); } catch (e) {}
